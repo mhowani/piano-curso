@@ -601,6 +601,7 @@ function route() {
   if (h === "hoy" || h === "") viewToday();
   else if (h === "curso") { tab = "curso"; viewCourse(); }
   else if (h === "acordes") { tab = "curso"; viewChordTable(); }
+  else if (h === "simbolos") { tab = "curso"; viewSymbols(); }
   else if (h.startsWith("estilo-") && STYLES[h.slice(7)]) { tab = "curso"; viewStyle(h.slice(7)); }
   else if (h.startsWith("leccion-") && lessonById(h.slice(8))) { tab = "curso"; const l = lessonById(h.slice(8)); isLocked(l) ? viewLocked(l) : viewLesson(l); }
   else if (h === "solfeo") { tab = "solfeo"; viewSolfeo(); }
@@ -736,10 +737,18 @@ function viewContact() {
 }
 
 // ───────────────────────────── Curso ─────────────────────────────
+function viewSymbols() {
+  const GROUPS = [["Compás", "#007aff", [["4/4", "Tiempo 4/4", "Cuatro pulsos de negra en cada compás. Cuenta 1-2-3-4 y apoya un poco el 1."], ["2/2", "Tiempo 2/2", "Dos pulsos de blanca en cada compás. Se cuenta 1-2, así que se siente más ligero y rápido que el 4/4."]]], ["Repeticiones y saltos", "#af52de", [["D.C.", "Da Capo", "Vuelve al principio de la pieza."], ["D.S. al fine", "Dal Segno al Fine", "Vuelve al signo «segno» (una S cruzada por una raya y dos puntos) y toca hasta donde pone «Fine»."], ["𝄌", "Coda", "Marca el salto al final. Cuando la partitura lo pida (por ejemplo «al Coda»), salta desde este signo hasta la coda, que lleva el mismo dibujo."], ["⌈1.", "Volta (casillas de repetición)", "La primera vez toca la casilla 1 y repite. La segunda vez sáltala y sigue por la casilla 2."]]], ["Expresión y pedal", "#30b0c7", [["𝄐", "Calderón", "Alarga la nota o el silencio más de lo que vale, a tu gusto."], ["tr", "Trino", "Alterna muy rápido la nota escrita con la nota de arriba durante todo su valor."], ["Ped.", "Pedal sostenido", "Pisa el pedal derecho: las notas siguen sonando aunque levantes los dedos."], ["✱", "Liberación del pedal", "Levanta el pie del pedal para cortar el sonido acumulado."]]], ["Intensidad", "#ff9500", [["pp", "Muy suave (pianissimo)", "Toca con muy poco peso, casi susurrando, sin que se pierda ninguna nota."], ["p", "Suave (piano)", "Toca suave."], ["mp", "Medio suave (mezzo piano)", "Un poco suave, algo más que p."], ["mf", "Medio fuerte (mezzo forte)", "Un poco fuerte. Es un volumen cómodo y natural."], ["f", "Fuerte (forte)", "Toca fuerte, usando el peso del brazo y sin golpear."], ["ff", "Muy fuerte (fortissimo)", "Toca muy fuerte, con el sonido lleno y sin tensar la mano."], ["\u003c", "Crescendo (cresc.)", "Sube el volumen poco a poco."], [">", "Decrescendo o diminuendo (dim.)", "Baja el volumen poco a poco. Un > pequeño sobre una sola nota es otra cosa: un acento."]]]];
+  const SVG = { Coda: '<ellipse cx="20" cy="20" rx="9" ry="12"/><path d="M20 2V38M3 20H37"/>', "Calderón": '<path d="M5 29C5 5 35 5 35 29"/><circle cx="20" cy="26" r="2.5" fill="currentColor"/>' };
+  app.innerHTML = topbar("Símbolos musicales", "curso") + GROUPS.map(([title, c, items]) => `<div class="section-title">${title}</div>` + items.map(([sign, name, text]) =>
+    `<section class="card row" style="--tint:${c};gap:14px;align-items:flex-start"><b aria-hidden="true" style="flex:none;width:66px;height:54px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:color-mix(in srgb, ${c} 20%, transparent);font-family:'Noto Music',serif;font-size:${sign.length > 4 ? ".85rem" : "1.6rem"};white-space:nowrap">${SVG[name] ? `<svg viewBox="0 0 40 40" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.5">${SVG[name]}</svg>` : sign.replace("<", "&lt;")}</b><div style="flex:1;min-width:0"><b>${name}</b><div class="small muted">${text}</div></div></section>`).join("")).join("");
+}
+
 function viewCourse() {
   app.innerHTML = `<h1>Curso</h1>
   ${premiumCard()}
   <a class="chordlink" href="#acordes">${icon("keys", 30)}<div style="flex:1"><h3>Tabla de acordes</h3><div class="tiny" style="opacity:.9">12 tipos × 12 notas, para ver y escuchar</div></div>${icon("chev", 20)}</a>
+  <a class="chordlink" href="#simbolos">${icon("spark", 30)}<div style="flex:1"><h3>Símbolos musicales</h3><div class="tiny" style="opacity:.9">Qué significan y qué hacer al verlos</div></div>${icon("chev", 20)}</a>
   ${sheetsLink()}
   <div class="styles">${STYLE_IDS.map(id => {
     const s = STYLES[id], all = lessonsOf(id), done = all.filter(l => isDone(l.id)).length;
@@ -1033,7 +1042,7 @@ function cfScale(k) {
 }
 function cfChords(k) {
   const sc = cfScale(k);
-  return CF_DEG.map((g, d) => {
+  const list = CF_DEG.map((g, d) => {
     const n = [sc[d], sc[(d + 2) % 7], sc[(d + 4) % 7]], root = n[0];
     let base = 48 + root.pc; if (base > 54) base -= 12; // graves entre Do3 y Fa♯3
     const top = 60 + root.pc;
@@ -1044,6 +1053,13 @@ function cfChords(k) {
     return { d, roman: g.r, q: g.q, name: root.name + suf, en, notes: n.map(x => x.name), color: cfNoteColor(root.L, g.q !== "M"),
       midi: iv.map(i => top + i), bass: base, ring, idx: cfMod(k + off), quality: g.q === "M" ? "mayor" : g.q === "m" ? "menor" : "disminuido" };
   });
+  // Grado 7 de la lista: el III mayor de la cadencia andaluza.
+  const r = sc[2], third = sc[4];
+  let bass = 48 + r.pc; if (bass > 54) bass -= 12;
+  list.push({ d: 7, roman: "III", q: "M", name: r.name, en: ["C", "D", "E", "F", "G", "A", "B"][r.L] + CF_ACC(r.a),
+    notes: [r.name, cfName(third.L, third.a + 1), sc[6].name], color: cfNoteColor(r.L, false),
+    midi: [0, 4, 7].map(i => 60 + r.pc + i), bass, ring: "o", idx: cfMod(k + 4), quality: "mayor" });
+  return list;
 }
 const cfNoteColor = (L, minor) => L === 0 && minor ? CF_MINOR_DO : CF_COLOR[CF_LETTERS[L]];
 const cfKeyName = k => cfName(...CF_KEYS[k]);
@@ -1063,6 +1079,7 @@ const CF_PROGS = [
   { id: "jazz", name: "ii – V – I", style: "Jazz", deg: [1, 4, 0, 0], tip: "La base del jazz: un acorde menor de dentro, el V y vuelta a casa." },
   { id: "clasica", name: "Cadencia perfecta", style: "Clásica", deg: [0, 3, 4, 0], tip: "El final típico de las piezas clásicas: I – IV – V – I. El V «pide» volver al I." },
   { id: "canon", name: "Canon", style: "Clásica", deg: [0, 4, 5, 2, 3, 0, 3, 4], tip: "La del Canon de Pachelbel (1680, dominio público). Baja por el círculo y vuelve." },
+  { id: "andaluza", name: "Cadencia andaluza", style: "Flamenco", deg: [5, 4, 3, 7], tip: "El sonido del flamenco: con el círculo en Do es Lam – Sol – Fa – Mi. El último acorde (III) es mayor, no el menor del agrupador." },
   { id: "blues", name: "Blues de 12 compases", style: "Blues", deg: [0, 0, 0, 0, 3, 3, 0, 0, 4, 3, 0, 4], tip: "Solo usa I, IV y V. Cuenta 4 tiempos en cada compás." },
 ];
 const CF_LEVELS = [
@@ -1467,7 +1484,7 @@ function viewCircle() {
     else { const c = ch[DEG[type]]; text = `En <b>${cfKeyName(k)} mayor</b>, ¿qué acorde es el <b>${c.roman}</b>?`; answer = c.name; ring = c.ring; idx = c.idx; }
     // Opciones: la buena y tres más (otros acordes de la tonalidad, o casillas vecinas del círculo)
     const pool = new Set([answer]);
-    if (DEG[type] != null) { const others = ch.filter(c => c.name !== answer).sort(() => Math.random() - .5); others.slice(0, 3).forEach(c => pool.add(c.name)); }
+    if (DEG[type] != null) { const others = ch.slice(0, 7).filter(c => c.name !== answer).sort(() => Math.random() - .5); others.slice(0, 3).forEach(c => pool.add(c.name)); }
     else {
       const name = i => type === "rel" ? cfMinorName(i) + " menor" : cfKeyName(i) + " mayor";
       const offs = [-1, 1, -2, 2, 3, -3, 6].sort(() => Math.random() - .5);
@@ -1519,13 +1536,13 @@ function cfProgXML(pr, k) {
   [1, 2].forEach(staffPart => {
     parts += `  <part id="P${staffPart}">\n`;
     pr.deg.forEach((d, i) => {
-      const c = ch[d];
+      const c = ch[d], base = d === 7 ? 2 : d;
       parts += `    <measure number="${i + 1}">\n`;
       if (i === 0) parts += `      <attributes><divisions>1</divisions><key><fifths>${fifths}</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>${staffPart === 1 ? "G" : "F"}</sign><line>${staffPart === 1 ? 2 : 4}</line></clef></attributes>\n`;
       if (staffPart === 1) {
-        const r = sc[d]; parts += `      <harmony><root><root-step>${STEP[r.L]}</root-step>${r.a ? `<root-alter>${r.a}</root-alter>` : ""}</root><kind>${KIND[c.q]}</kind></harmony>\n`;
-        [0, 2, 4].forEach((o, j) => { const deg = (d + o) % 7; parts += `      <note>${j ? "<chord/>" : ""}${pitchXML(sc[deg].L, sc[deg].a, noteOf(deg, c.midi[j]).oct)}<duration>4</duration><type>whole</type></note>\n`; });
-      } else parts += `      <note>${pitchXML(sc[d].L, sc[d].a, noteOf(d, c.bass).oct)}<duration>4</duration><type>whole</type></note>\n`;
+        const r = sc[base]; parts += `      <harmony><root><root-step>${STEP[r.L]}</root-step>${r.a ? `<root-alter>${r.a}</root-alter>` : ""}</root><kind>${KIND[c.q]}</kind></harmony>\n`;
+        [0, 2, 4].forEach((o, j) => { const deg = (base + o) % 7, up = d === 7 && j === 1 ? 1 : 0; parts += `      <note>${j ? "<chord/>" : ""}${pitchXML(sc[deg].L, sc[deg].a + up, noteOf(deg, c.midi[j] - up).oct)}<duration>4</duration><type>whole</type></note>\n`; });
+      } else parts += `      <note>${pitchXML(sc[base].L, sc[base].a, noteOf(base, c.bass).oct)}<duration>4</duration><type>whole</type></note>\n`;
       if (i === pr.deg.length - 1) parts += `      <barline location="right"><bar-style>light-heavy</bar-style></barline>\n`;
       parts += `    </measure>\n`;
     });
