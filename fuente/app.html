@@ -497,7 +497,8 @@ function ac() {
     AC = new (window.AudioContext || window.webkitAudioContext)();
     master = AC.createDynamicsCompressor(); master.connect(AC.destination);
   }
-  if (AC.state === "suspended") AC.resume();
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+  if (AC.state !== "running") AC.resume();
   return AC;
 }
 const freq = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -739,7 +740,6 @@ function viewCourse() {
   app.innerHTML = `<h1>Curso</h1>
   ${premiumCard()}
   <a class="chordlink" href="#acordes">${icon("keys", 30)}<div style="flex:1"><h3>Tabla de acordes</h3><div class="tiny" style="opacity:.9">12 tipos × 12 notas, para ver y escuchar</div></div>${icon("chev", 20)}</a>
-  ${circleBanner()}
   ${sheetsLink()}
   <div class="styles">${STYLE_IDS.map(id => {
     const s = STYLES[id], all = lessonsOf(id), done = all.filter(l => isDone(l.id)).length;
@@ -1176,7 +1176,7 @@ function viewCircle() {
     <div class="tiny muted" style="text-align:center">Arrastra el agrupador gris o usa las flechas para elegir tonalidad. Toca cualquier casilla para oír su acorde.</div>
     <label class="toggle" for="cf-focus"><span class="small">Atenuar lo que queda fuera del agrupador</span><input id="cf-focus" type="checkbox" ${cfS.focus ? "checked" : ""}></label>
   </section>
-  <div class="seg" role="tablist" id="cf-seg">${[["explorar", "Explorar"], ["progresiones", "Progresiones"], ["adivina", "Adivina"], ["preguntas", "Preguntas"]].map(([id, n]) => `<button data-tab="${id}" class="${cfS.tab === id ? "on" : ""}">${n}</button>`).join("")}</div>
+  <div class="chips" role="tablist" id="cf-seg">${[["explorar", "Explorar"], ["escalas", "Escalas"], ["progresiones", "Progresiones"], ["emociones", "Emociones"], ["adivina", "Adivina"], ["preguntas", "Preguntas"]].map(([id, n]) => `<button data-tab="${id}" class="${cfS.tab === id ? "on" : ""}">${n}</button>`).join("")}</div>
   <div id="cf-panel" class="stack"></div>`;
 
   const svg = document.getElementById("cf-svg");
@@ -1234,6 +1234,8 @@ function viewCircle() {
   function panel() {
     if (cfS.tab === "explorar") explore();
     else if (cfS.tab === "progresiones") progs();
+    else if (cfS.tab === "escalas") scalesView();
+    else if (cfS.tab === "emociones") emotionsView();
     else if (cfS.tab === "adivina") guessView();
     else quizView();
   }
@@ -1305,6 +1307,114 @@ function viewCircle() {
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([xml], { type: "application/vnd.recordare.musicxml+xml" }));
       a.download = name + ".musicxml"; document.body.appendChild(a); a.click(); a.remove(); toast("Ábrelo en MuseScore");
     };
+  }
+
+  const SCALES = [
+    ["mayor", "Mayor", "Mayor", [0,2,4,5,7,9,11], null, "Fórmula T-T-S-T-T-T-S (T: tono, S: semitono). Suena alegre."],
+    ["menor", "Menor", "Menor", [0,2,3,5,7,8,10], null, "Menor natural: T-S-T-T-S-T-T. Suena más triste."],
+    ["blues", "Blues", "Blues", [0,3,5,6,7,10], [0,2,3,4,4,6], "La pentatónica menor más la «blue note» (la quinta bemol)."],
+    ["hindu", "Hindú", "Países", [0,2,4,5,7,8,10], null, "Empieza como la mayor y termina como la menor."],
+    ["arabe", "Árabe", "Países", [0,2,4,5,6,8,10], null, "La quinta bemol le da su color."],
+    ["oriental", "Oriental", "Países", [0,1,4,5,6,9,10], null, "Con saltos grandes y semitonos."],
+    ["japonesa", "Japonesa", "Países", [0,2,3,7,8], [0,1,2,4,5], "Hirajoshi: escala japonesa de cinco notas."],
+    ["espanola", "Española", "Países", [0,1,4,5,7,8,10], null, "El sonido del flamenco."],
+    ["acustica", "Acústica", "Países", [0,2,4,6,7,9,10], null, "Mayor con la cuarta sostenida y la séptima bemol."]];
+  const EMOTIONS = [["Feliz","C-G-Am-F","C-G-D-A"],["Alegre","C-F-G-C","Em-F-G-A"],["Oscuro","F-C-Am-Em"],["Pop","F-Am-C-G"],["Emocional","F-Am-C-G"],
+    ["Triste","Dm-A-F-G","F-Dm-C-G","F-Dm-Am-G","Am-G-F-Dm"],["Romántico","C-Am-F-G"],["Movimiento","Am-Em-F-C","Am-F-C-G"],["Épico","C-D#-A#-F"],["Melancólico","C-G-Am-Em"]];
+  const LET = ["Do","Re","Mi","Fa","Sol","La","Si"], LET_EN = ["C","D","E","F","G","A","B"], LET_PC = [0,2,4,5,7,9,11];
+
+  function scaleNotes(semi, letters) {
+    const [kl, ka] = CF_KEYS[cfS.k], root = cfMod(LET_PC[kl] + ka), roots = [[kl, ka]];
+    LET_PC.forEach((p, l) => [0, 1, -1].forEach(a => { if (cfMod(p + a) === root) roots.push([l, a]); }));
+    const opts = roots.map(([rl]) => semi.map((s, i) => { const L = (rl + (letters ? letters[i] : i)) % 7, pc = cfMod(root + s), a = cfMod(pc - LET_PC[L] + 6) - 6; return { a, pc, name: LET[L] + CF_ACC(a) }; }));
+    const cost = n => n.reduce((t, x) => t + Math.abs(x.a), 0);
+    return opts.reduce((best, o) => cost(o) < cost(best) ? o : best);
+  }
+  const NOTE_HEX = ["#fd0050","#ff9f00","#ffe320","#bdde59","#0b00ff","#6c58af","#e92ea3"];
+  const CHIP_HEX = ["#d6003f","#c25e00","#2e7d32","#0b00ff","#6c58af","#c2187a","#00796b"];
+  function paintChips() {
+    P().querySelectorAll(".chips").forEach(row => row.querySelectorAll("button").forEach((b, n) => {
+      const c = CHIP_HEX[n % CHIP_HEX.length], on = b.classList.contains("on");
+      b.style.background = on ? c : `color-mix(in srgb, ${c} 15%, var(--surface))`;
+      b.style.color = on ? "#fff" : `color-mix(in srgb, ${c} 75%, var(--text, currentColor))`;
+    }));
+  }
+  function scaleKeys(marked, colors) {
+    const whites = []; for (let m = 60; m <= 83; m++) if (LET_PC.includes(m % 12)) whites.push(m);
+    const fill = (m, normal) => marked.includes(m) ? colors[marked.indexOf(m)] : normal;
+    let w = "", b = "";
+    whites.forEach((m, i) => {
+      w += `<rect data-m="${m}" x="${i * 20}" y="0" width="20" height="90" fill="${fill(m, "#fff")}" stroke="#333" stroke-width=".7"/>`;
+      if (m < 83 && !LET_PC.includes((m + 1) % 12)) b += `<rect data-m="${m + 1}" x="${i * 20 + 14}" y="0" width="12" height="55" fill="${fill(m + 1, "#111")}" stroke="#000"/>`;
+    });
+    return `<svg viewBox="0 0 280 90" style="width:100%;display:block" aria-hidden="true">${w}${b}</svg>`;
+  }
+  // Reproduce una lista paso a paso y deja el botón como «Parar» mientras suena.
+  function runSteps(btn, items, secs, onStep, redraw) {
+    stopSeq(); let i = 0; seq = { btn };
+    btn.innerHTML = `${icon("stop", 16)} Parar`;
+    const tick = () => {
+      if (!seq) return;
+      if (i >= items.length) { stopSeq(); redraw(); return; }
+      onStep(items[i], i); i++; seq.t = setTimeout(tick, secs * 1000);
+    };
+    tick();
+  }
+  function scalesView() {
+    const cur = SCALES.find(s => s[0] === cfS.scale) || SCALES[0], [id, name, group, semi, letters, tip] = cur;
+    const notes = scaleNotes(semi, letters), root = notes[0].pc, midi = semi.map(s => 60 + root + s).concat(72 + root);
+    const colors = notes.concat(notes[0]).map(n => NOTE_HEX[LET.indexOf(n.name.replace(/[^A-Za-z]/g, ""))]);
+    P().innerHTML = `
+    <div class="chips">${["Mayor", "Menor", "Blues", "Países"].map(g => `<button data-s="${SCALES.find(s => s[2] === g)[0]}" class="${g === group ? "on" : ""}">${g}</button>`).join("")}</div>
+    ${group === "Países" ? `<div class="chips">${SCALES.filter(s => s[2] === group).map(s => `<button data-s="${s[0]}" class="${s[0] === id ? "on" : ""}">${s[1]}</button>`).join("")}</div>` : ""}
+    <section class="plain stack">
+      <h3>${notes[0].name} · ${name}</h3><div class="small muted">${tip}</div>
+      <b>${notes.concat(notes[0]).map(n => n.name).join(" – ")}</b>
+      ${scaleKeys(midi, colors)}
+      <div class="row"><button class="btn" id="cf-splay" style="--tint:#5856d6">${icon("play", 16)} Escuchar</button></div>
+    </section>
+    <div class="tiny muted">Gira el agrupador para cambiar la nota en la que empieza la escala.</div>`;
+    P().querySelectorAll("[data-s]").forEach(b => b.onclick = () => { stopSeq(); cfS.scale = b.dataset.s; cfSave(); scalesView(); });
+    paintChips();
+    const btn = document.getElementById("cf-splay");
+    btn.onclick = () => {
+      if (seq) { stopSeq(); scalesView(); return; }
+      runSteps(btn, midi, .36, m => {
+        const key = P().querySelector(`rect[data-m="${m}"]`), svg = key.ownerSVGElement;
+        let dot = svg.querySelector("circle");
+        if (!dot) { dot = document.createElementNS("http://www.w3.org/2000/svg", "circle"); svg.appendChild(dot); }
+        const w = +key.getAttribute("width"), r = w * .32;
+        Object.entries({ cx: +key.getAttribute("x") + w / 2, cy: +key.getAttribute("height") - r - 3, r, fill: "#fff", stroke: "#000", "stroke-width": 1.5 }).forEach(([k, v]) => dot.setAttribute(k, v));
+        playMidi([m], .4);
+      }, scalesView);
+    };
+  }
+  function emotionChord(sym) {
+    const minor = sym.endsWith("m"), r = minor ? sym.slice(0, -1) : sym;
+    const pc = cfMod(LET_PC[LET_EN.indexOf(r[0])] + (r.endsWith("#") ? 1 : 0) + cfS.k * 7);
+    const sharp = [[0,0],[0,1],[1,0],[1,1],[2,0],[3,0],[3,1],[4,0],[4,1],[5,0],[5,1],[6,0]], flat = [[0,0],[1,-1],[1,0],[2,-1],[2,0],[3,0],[4,-1],[4,0],[5,-1],[5,0],[6,-1],[6,0]];
+    const [l, a] = (cfS.k >= 6 ? flat : sharp)[pc], suf = CF_ACC(a) + (minor ? "m" : "");
+    return { color: NOTE_HEX[l], name: LET[l] + suf, en: LET_EN[l] + suf, bass: 48 + pc > 54 ? 36 + pc : 48 + pc, midi: [60 + pc, 60 + pc + (minor ? 3 : 4), 67 + pc], ring: minor ? "i" : "o", idx: cfMod((pc + (minor ? 3 : 0)) * 7) };
+  }
+  function emotionsView() {
+    const cur = EMOTIONS.find(e => e[0] === cfS.emotion) || EMOTIONS[0], rows = cur.slice(1).map(t => t.split("-").map(emotionChord));
+    P().innerHTML = `
+    <div class="chips">${EMOTIONS.map(e => `<button data-e="${e[0]}" class="${e[0] === cur[0] ? "on" : ""}">${e[0]}</button>`).join("")}</div>
+    ${rows.map((row, r) => `<section class="plain stack">
+      <div class="cf-boxes">${row.map((c, i) => `<button class="cf-box" data-r="${r}" data-i="${i}" style="--c:${c.color}"><b>${c.name}</b><span>${c.en}</span></button>`).join("")}</div>
+      <div class="row"><button class="btn soft" data-play="${r}" style="--tint:#5856d6">${icon("play", 16)} Escuchar</button></div></section>`).join("")}
+    <div class="tiny muted">En Do suenan tal como en tu tabla. Gira el agrupador para oírlas en otra tonalidad.</div>`;
+    paintChips();
+    P().querySelectorAll("[data-e]").forEach(b => b.onclick = () => { stopSeq(); cfS.emotion = b.dataset.e; cfSave(); emotionsView(); });
+    P().querySelectorAll("[data-i]").forEach(b => b.onclick = () => { stopSeq(); cfPlay(rows[+b.dataset.r][+b.dataset.i]); });
+    P().querySelectorAll("[data-play]").forEach(btn => btn.onclick = () => {
+      const r = +btn.dataset.play, mine = seq && seq.btn === btn;
+      if (seq) { stopSeq(); emotionsView(); if (mine) return; btn = P().querySelector(`[data-play="${r}"]`); }
+      runSteps(btn, rows[r], 1.5, (c, i) => {
+        cfPlay(c, 1.4);
+        P().querySelectorAll(".cf-box").forEach(x => x.classList.toggle("on", +x.dataset.r === r && +x.dataset.i === i));
+      }, emotionsView);
+    });
   }
 
   function guessView() {
