@@ -68,7 +68,7 @@ MANUAL = {
             ]),
         ]),
         ("hoy", "Hoy: tu sesión diaria", [
-            ("p", "La sesión se reparte sola: **25 % solfeo, 25 % técnica, 38 % repertorio y 12 % juego libre**. Por debajo de 20 minutos no hay juego libre. Debajo del deslizador verás cuántas semanas te quedan para terminar el nivel practicando 5 días por semana."),
+            ("p", "La sesión se reparte sola: **25 % solfeo, 25 % técnica, 38 % repertorio y 12 % armonía e improvisación**, con una propuesta distinta cada día. Por debajo de 20 minutos no aparece este último bloque. Debajo del deslizador verás cuántas semanas te quedan para terminar el nivel practicando 5 días por semana."),
             ("p", "El repertorio cambia de estilo cada día: lunes y jueves clásica, martes blues, miércoles pop, viernes jazz o rock (alternos) y el fin de semana tu **estilo favorito**, que eliges al final de la pantalla. En la Fase 0 todo es de **Fundamentos**."),
             ("p", "Cuando completes las horas de un nivel, cambia tu nivel en **Tu nivel**. El contador de horas del nuevo nivel empieza de cero."),
         ]),
@@ -87,7 +87,10 @@ MANUAL = {
             ("p", "Los 21 ejercicios propios se pueden descargar en formato **MusicXML**. Pulsa **Descargar .musicxml** y ábrelo en MuseScore con Archivo › Abrir. Si la descarga no empieza, pulsa **Copiar MusicXML**, pégalo en un archivo de texto y guárdalo con la extensión .musicxml. En la app de Mac, el botón **Abrir** lo abre directamente."),
         ]),
         ("acordes", "Tabla de acordes", [
-            ("p", "Desde **Curso › Tabla de acordes** ves los 12 tipos de acorde (mayor, menor, 7ª, maj7…) en las 12 notas. Elige el tipo arriba y toca cualquier acorde para oírlo. La C roja marca cada Do."),
+            ("p", "Desde **Curso › Tabla de acordes** ves los 12 tipos de acorde (mayor, menor, 7ª, maj7…) en las 12 notas. Elige el tipo arriba y toca cualquier acorde para oírlo."),
+        ]),
+        ("simbolos", "Símbolos musicales", [
+            ("p", "En **Curso › Símbolos musicales** tienes cada símbolo de las partituras con su nombre y qué hacer al verlo: compás, repeticiones y saltos, expresión y pedal, e intensidad."),
         ]),
         ("solfeo", "Solfeo y juegos de notas", [
             ("ul", [
@@ -95,6 +98,16 @@ MANUAL = {
                 "**Lectura en clave de Sol y de Fa:** aparece una nota en el pentagrama y eliges su nombre. Empieza en el rango Fase 0 (Do a Sol) y sube a Nivel 1 y Completo.",
                 "**Oído: intervalos:** escucha dos notas y elige la distancia entre ellas.",
                 "**Juegos de notas:** nombra la nota, contrarreloj, al teclado, coloca la nota, colores, oído, ritmo, lectura a compás, parejas y mapa de progreso.",
+            ]),
+        ]),
+        ("circulo", "Círculo de quintas", [
+            ("p", "Se abre desde **Solfeo**. Gira el agrupador para elegir la tonalidad y desliza la fila de pestañas para ver todas:"),
+            ("ul", [
+                "**Explorar:** los acordes de cada tonalidad.",
+                "**Escalas:** mayor, menor, blues y por países (hindú, árabe, oriental, japonesa, española y acústica), en un teclado donde cada nota tiene su color. El punto blanco marca la nota que suena.",
+                "**Progresiones:** pulsa **Escuchar** para oír los acordes en orden mientras el círculo los ilumina, y **Parar** para detenerlos. Incluye la **cadencia andaluza**.",
+                "**Emociones:** progresiones según lo que quieras transmitir (feliz, triste, épico, romántico…).",
+                "**Adivina** y **Preguntas:** juegos para repasar.",
             ]),
         ]),
         ("metronomo", "Cronómetro y metrónomo", [
@@ -112,7 +125,7 @@ MANUAL = {
         ]),
         ("preguntas", "Preguntas frecuentes", [
             ("ul", [
-                "**No suena nada.** Toca primero cualquier botón de la página (los navegadores no dejan sonar nada hasta que interactúas) y comprueba que el iPhone no está en silencio.",
+                "**No suena nada.** Toca primero cualquier botón de la página (los navegadores no dejan sonar nada hasta que interactúas) y comprueba que el iPhone no está en silencio. En la app, revisa el volumen y, en Mac, la salida elegida en Ajustes del Sistema › Sonido.",
                 "**He perdido mi progreso.** Ocurre si borras los datos del navegador o usas una ventana privada. Haz copias de vez en cuando desde Progreso.",
                 "**¿Puedo usarla sin internet?** La app de Xcode sí. La web necesita conexión para abrirse; después, casi todo funciona aunque se corte.",
                 "**¿Son legales las partituras?** Sí: se recomiendan obras de dominio público en España (autores fallecidos hace más de 80 años). En MuseScore.com, fíjate en la licencia, porque un arreglo moderno puede tener derechos.",
@@ -230,7 +243,7 @@ if __name__ == "__main__":
         "Política de privacidad de Piano Curso: qué datos se tratan (solo los del formulario de contacto), para qué y cómo ejercer tus derechos según el RGPD.",
         ("manual.html", "Manual de usuario")))
     open(os.path.join(root, "manual.html"), "w", encoding="utf-8").write(page_html(MANUAL, "manual",
-        "Manual de usuario de Piano Curso: cómo usar el plan diario, el curso por estilos, la tabla de acordes, los ejercicios para MuseScore, el solfeo, el metrónomo y el progreso.",
+        "Manual de usuario de Piano Curso: cómo usar el plan diario, el curso por estilos, la tabla de acordes, los símbolos, el círculo de quintas, los ejercicios para MuseScore, el solfeo, el metrónomo y el progreso.",
         ("privacidad.html", "Política de privacidad")))
     if len(sys.argv) > 1:
         open(os.path.join(sys.argv[1], "InfoContent.swift"), "w", encoding="utf-8").write(swift_file())

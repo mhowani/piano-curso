@@ -271,7 +271,7 @@ const BLOCKS = {
   solfeo: { name: "Solfeo", icon: "eye", color: "#af52de" },
   tecnica: { name: "Técnica", icon: "hand", color: "#30b0c7" },
   repertorio: { name: "Repertorio", icon: "doc", color: "#007aff" },
-  libre: { name: "Juego libre", icon: "spark", color: "#ff9500" },
+  libre: { name: "Armonía e improvisación", icon: "spark", color: "#ff9500" },
 };
 
 const lessonById = id => LESSONS.find(l => l.id === id);
@@ -356,7 +356,7 @@ function plan(date = new Date()) {
     { kind: "repertorio", minutes: sp.repertorio, lesson: rep, note: `Estilo del día: ${STYLES[style].name}.` },
   ];
   if (sp.libre > 0) blocks.push({ kind: "libre", minutes: sp.libre, lesson: null,
-    note: lvl === 0 ? "Toca lo que quieras con las teclas negras: ¡todo suena bien!" : "Improvisa con lo aprendido o toca algo que ya te salga bien." });
+    note: lvl === 0 ? ["Improvisa solo con las teclas negras: ¡todo suena bien!", "Deja Do y Sol sonando con la izquierda e inventa melodías con Do, Re y Mi.", "Pregunta y respuesta: toca una frase corta con Do, Re y Mi, y contéstala con otra."][date.getDay() % 3] : ["Círculo › Emociones: elige una, escúchala y toca sus acordes con la izquierda.", "Blues: deja un Do grave y haz frases cortas con la escala de blues de Do.", "Pop: toca Do, Sol, Lam, Fa e inventa una melodía con solo tres notas.", "Cadencia andaluza: toca Lam, Sol, Fa, Mi despacio e improvisa encima (Sol♯ sobre el Mi).", "Pregunta y respuesta: dos compases tuyos y otros dos que les contesten.", "Jazz: toca Rem, Sol, Do y escucha cómo «vuelve a casa». Prueba también en Fa.", "Círculo › Escalas › Países: elige una y crea un ambiente sobre un Do grave."][date.getDay()] });
   return { style, blocks };
 }
 function weeksLeft() {
@@ -875,8 +875,7 @@ function viewChordTable() {
     <div class="chips" role="group" aria-label="Tipo de acorde">${QUALITIES.map((x, i) => `<button data-q="${i}" class="${x === q ? "on" : ""}">${x.id || "Mayor"}</button>`).join("")}</div>
     <div><h2>${q.name}</h2><div class="small muted">${q.family} · fórmula ${q.formula} semitonos</div></div>
     <div class="chordgrid">${Array.from({ length: 12 }, (_, r) => chordCard(chordFrom(r, q), "#5856d6", true)).join("")}</div>
-    <div class="small muted">Toca un acorde para oírlo. La C roja marca cada Do, como en tu tabla.</div>
-    ${sheetsLink()}`;
+    <div class="small muted">Toca un acorde para oírlo.</div>`;
     app.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { q = QUALITIES[+b.dataset.q]; draw(); });
   };
   draw();
