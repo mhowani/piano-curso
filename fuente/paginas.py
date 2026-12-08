@@ -113,6 +113,13 @@ MANUAL = {
         ("metronomo", "Cronómetro y metrónomo", [
             ("p", "Se abre con el botón ▶ de cada bloque, con **Practicar con cronómetro y metrónomo** en una lección o desde **Solfeo › Metrónomo**. Activa el metrónomo y elige las pulsaciones por minuto (de 40 a 200). El primer tiempo de cada compás suena más fuerte. A partir de 30 segundos puedes **Guardar** la sesión."),
         ]),
+        ("premium", "Gratis y Premium", [
+            ("p", "Sin pagar tienes:"),
+            ("ul", ["La Fase 0 completa y los acordes mayores.", "Los juegos «Nombra la nota» y «Al teclado», en básico.", "Círculo de quintas: explorar y escala mayor.", "Plan diario, cronómetro, metrónomo, progreso, símbolos y manual."]),
+            ("p", "**Premium** es un pago único de 4,99 €, sin suscripción, y desbloquea:"),
+            ("ul", ["Niveles 1, 2 y 3 de clásica, blues, jazz, pop, rock y Fundamentos.", "Todos los tipos de acorde.", "Todos los juegos de notas y sus niveles, la lectura avanzada y el oído.", "El círculo de quintas completo: escalas, progresiones, emociones y preguntas.", "Láminas en PDF para imprimir: tabla de acordes y póster de referencia."]),
+            ("p", "¿Las necesitas en A2, A1 o más grandes? Pídelas desde el formulario de contacto."),
+        ]),
         ("progreso", "Progreso y copia de seguridad", [
             ("p", "En **Progreso** ves tu racha de días seguidos, las horas totales, las horas del nivel actual, el avance por ruta y tus últimas sesiones. Para borrar una sesión, pulsa × y después **Borrar**."),
             ("p", "El progreso se guarda solo en tu dispositivo. En la web puedes pasarlo a otro dispositivo con **Copia de seguridad**: pulsa **Copiar mi progreso**, pega el texto en el otro dispositivo con **Restaurar…** y pulsa **Restaurar este progreso**."),

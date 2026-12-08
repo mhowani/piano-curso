@@ -94,9 +94,9 @@ Envía. La revisión suele tardar entre unas horas y 3 días.
 ## 4. Al actualizar la web
 Cambia lo que quieras, sube `VERSION` en `sw.js` (por ejemplo `piano-curso-v2`) y publica en `main`. Las apps de las tiendas cogen los cambios solas la siguiente vez que se abren con conexión.
 
-## 5. Premium (pago único de 2,99 €)
+## 5. Premium (pago único de 4,99 €)
 
-La app es **gratis** en las tres tiendas y Premium es una **compra dentro de la app** (no consumible: se paga una vez y dura para siempre). Gratis: Fase 0 y Nivel 1. Premium: Niveles 2 y 3, notas con líneas adicionales y ritmo con corcheas en los juegos, y las dos láminas A3 en PDF para imprimir (tabla de acordes y póster de referencia).
+La app es **gratis** en las tres tiendas y Premium es una **compra dentro de la app** (no consumible: se paga una vez y dura para siempre). Gratis: Fase 0, acordes mayores, los juegos «Nombra la nota» y «Al teclado» (básico), círculo de quintas con escala mayor, metrónomo, progreso, símbolos y manual. Premium: Niveles 1 a 3, todos los acordes y juegos, el círculo de quintas completo y las dos láminas A3 en PDF.
 
 Cada tienda cobra, se queda un 15 % (apúntate a los programas para pequeños desarrolladores) e ingresa el IVA de cada venta en el país del comprador. Tú recibes el resto en tu cuenta bancaria.
 
@@ -106,8 +106,8 @@ El código ya está hecho. En `fuente/app.html` (constante `PREMIUM`) solo hay q
 1. **Perfil de pagos**: Play Console › *Configuración › Perfil de pagos*. Rellena tu nombre, dirección, NIF y cuenta bancaria. Sin esto no deja crear productos.
 2. **Crear el producto**: tu app › *Monetizar › Productos › Productos integrados en la aplicación › Crear producto*:
    - ID de producto: `premium` (no se puede cambiar después).
-   - Nombre: `Piano Curso Premium`. Descripción: `Desbloquea los Niveles 2 y 3, los juegos avanzados y las láminas A3 para imprimir.`
-   - Precio: **2,99 €** (Google calcula el resto de países). **Activar**.
+   - Nombre: `Piano Curso Premium`. Descripción: `Desbloquea todo el curso, los juegos y las láminas.`
+   - Precio: **4,99 €** (Google calcula el resto de países). **Activar**.
 3. **Paquete con pagos**: al generar el paquete en PWABuilder (paso 1.2), en *All settings* activa **Google Play Billing**. Si no aparece esa opción, dímelo y lo genero con Bubblewrap (`"playBilling": { "enabled": true }`).
 4. **Confirmar las compras (obligatorio)**: Google devuelve el dinero si una compra no se confirma en 3 días, y eso necesita un pequeño servidor gratuito:
    1. En <https://console.cloud.google.com> crea un proyecto, activa la **Google Play Android Developer API** y crea una **cuenta de servicio** › *Claves › Añadir clave › JSON*. Se descarga un archivo: no lo compartas con nadie.
@@ -119,12 +119,12 @@ El código ya está hecho. En `fuente/app.html` (constante `PREMIUM`) solo hay q
 
 ### 5.2 Microsoft Store
 1. Partner Center › *Configuración de la cuenta › Perfil de pago* y *Perfil fiscal* (formulario W-8BEN: residente en España, con tu NIF). Sin ellos no te pagan.
-2. Tu app › *Complementos › Crear complemento* › tipo **Duradero**, ID `premium`. Duración: **para siempre**. Precio **2,99 €**. Nombre y descripción como en Google. Envíalo a certificación.
+2. Tu app › *Complementos › Crear complemento* › tipo **Duradero**, ID `premium`. Duración: **para siempre**. Precio **4,99 €**. Nombre y descripción como en Google. Envíalo a certificación.
 3. Copia el **Store ID** del complemento (empieza por `9…`) en `PREMIUM.microsoft.sku` de `fuente/app.html`.
 4. Microsoft no exige servidor para confirmar la compra: la app la comprueba sola con la tienda.
 
 ### 5.3 App Store (iPhone, iPad y Mac)
-Los pasos están en el `LEEME.md` de la app de Xcode: producto no consumible `com.ruben.pianocurso.premium` a 2,99 €, acuerdo de apps de pago y *App Store Small Business Program*.
+Los pasos están en el `LEEME.md` de la app de Xcode: producto no consumible `com.ruben.pianocurso.premium` a 4,99 €, acuerdo de apps de pago y *App Store Small Business Program*.
 
 ### 5.4 Enlaces de la web
 Cuando las apps estén publicadas, pon sus direcciones en `PREMIUM.links` de `fuente/app.html` y la web demo enseñará los botones para descargarlas. Dentro de la app de Android no se muestran: Google no permite enlazar a otras formas de pago.

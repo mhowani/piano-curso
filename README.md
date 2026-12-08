@@ -14,7 +14,7 @@ La web es una PWA (`site.webmanifest`, `sw.js`, `pwa.js`): se puede instalar des
 
 ## Premium
 
-Gratis: Fase 0 y Nivel 1. Premium (pago único de 2,99 €): Niveles 2 y 3 y los juegos avanzados. Se compra dentro de las apps de Google Play y Microsoft Store con la Digital Goods API; en la web normal es una demo gratuita. El código está en `fuente/app.html` (constante `PREMIUM`), `fuente/premium-worker.js` confirma las compras de Google Play y los pasos están en [PUBLICAR-TIENDAS.md](PUBLICAR-TIENDAS.md#5-premium-pago-único-de-299-).
+Gratis: Fase 0, acordes mayores, dos juegos y la escala mayor. Premium (pago único de 4,99 €): todo lo demás. Se compra dentro de las apps de Google Play y Microsoft Store con la Digital Goods API; en la web normal es una demo gratuita. El código está en `fuente/app.html` (constante `PREMIUM`), `fuente/premium-worker.js` confirma las compras de Google Play y los pasos están en [PUBLICAR-TIENDAS.md](PUBLICAR-TIENDAS.md#5-premium-pago-único-de-299-).
 
 ## Publicar con GitHub Pages
 

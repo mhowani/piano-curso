@@ -914,11 +914,11 @@ function viewChordTable() {
   let q = QUALITIES[0];
   const draw = () => {
     app.innerHTML = topbar("Tabla de acordes", "curso") + `
-    <div class="chips" role="group" aria-label="Tipo de acorde">${QUALITIES.map((x, i) => `<button data-q="${i}" class="${x === q ? "on" : ""}">${x.id || "Mayor"}</button>`).join("")}</div>
+    <div class="chips" role="group" aria-label="Tipo de acorde">${QUALITIES.map((x, i) => `<button data-q="${i}" class="${x === q ? "on" : ""}">${x.id || "Mayor"}${i && !premium ? " 🔒" : ""}</button>`).join("")}</div>
     <div><h2>${q.name}</h2><div class="small muted">${q.family} · fórmula ${q.formula} semitonos</div></div>
     <div class="chordgrid">${Array.from({ length: 12 }, (_, r) => chordCard(chordFrom(r, q), "#5856d6", true)).join("")}</div>
     <div class="small muted">Toca un acorde para oírlo.</div>`;
-    app.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { q = QUALITIES[+b.dataset.q]; draw(); });
+    app.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { if (+b.dataset.q && !premium) { go("premium"); return; } q = QUALITIES[+b.dataset.q]; draw(); });
   };
   draw();
 }
@@ -940,7 +940,7 @@ const NOTE_GAMES = [
 function gamesBlock() {
   const dots = ["#ec0f4f", "#f59a00", "#e9d800", "#a9d35b", "#1424e6", "#6f55b5", "#e23ba3"].map(c => `<i style="background:${c}"></i>`).join("");
   return `<a class="gamesbanner" href="juegos.html"><div class="gb-dots">${dots}</div><h2>Juegos de notas</h2><div>Lee, escucha y toca a tiempo las notas del Do2 al Do6 con sus colores.</div></a>
-  <div class="gametiles">${NOTE_GAMES.map(([k, t, d, ic, c]) => `<a class="gtile" href="juegos.html#${k}" style="--c:${c}"><span class="gt-ic">${icon(ic, 22)}</span><b>${t}</b><small>${d}</small></a>`).join("")}</div>`;
+  <div class="gametiles">${NOTE_GAMES.map(([k, t, d, ic, c]) => `<a class="gtile" href="juegos.html#${k}" style="--c:${c};position:relative">${premium || k === "nombra" || k === "teclado" ? "" : `<span style="position:absolute;top:8px;right:10px">${icon("lock", 14)}</span>`}<span class="gt-ic">${icon(ic, 22)}</span><b>${t}</b><small>${d}</small></a>`).join("")}</div>`;
 }
 function viewSolfeo() {
   const eslava = scoreURLs({ title: "", composer: "", search: "Eslava solfeo" }).imslp;
@@ -950,7 +950,7 @@ function viewSolfeo() {
   ${gamesBlock()}
   <div class="section-title">Armonía</div>${circleBanner()}
   <div class="section-title">Lectura</div><div class="plain menu">${item("#lectura-sol", "Lectura en clave de Sol", "note", "#af52de")}${item("#lectura-fa", "Lectura en clave de Fa", "note", "#5856d6")}</div>
-  <div class="section-title">Oído</div><div class="plain menu">${item("#intervalos", "Oído: intervalos", "ear", "#ff9500")}</div>
+  <div class="section-title">Oído</div><div class="plain menu">${item("#intervalos", premium ? "Oído: intervalos" : "Oído: intervalos 🔒", "ear", "#ff9500")}</div>
   <div class="section-title">Metrónomo</div><div class="plain menu"><a href="#" id="metro-open"><span class="badge" style="--tint:#007aff">${icon("timer", 17)}</span><span style="flex:1">Cronómetro y metrónomo</span>${icon("chev", 18, "var(--muted)")}</a></div>
   <div class="section-title">Recursos gratuitos</div>
   <div class="plain stack"><a href="https://www.musictheory.net/" target="_blank" rel="noopener">musictheory.net: lecciones y ejercicios (en español)</a><a href="${eslava}" target="_blank" rel="noopener">Método de solfeo de Eslava (IMSLP)</a></div>`;
@@ -1016,13 +1016,13 @@ function viewReading(clef) {
   const next = () => { const p = pool(); let c; do { c = p[Math.floor(Math.random() * p.length)]; } while (p.length > 1 && current && diatonic(c) === diatonic(current)); current = c; };
   const draw = () => {
     app.innerHTML = topbar(clefName(clef), "solfeo") + `
-    <div class="seg" role="group" aria-label="Rango">${RANGES.map((r, i) => `<button data-r="${i}" class="${i === range ? "on" : ""}">${r}</button>`).join("")}</div>
+    <div class="seg" role="group" aria-label="Rango">${RANGES.map((r, i) => `<button data-r="${i}" class="${i === range ? "on" : ""}">${r}${i && !premium ? " 🔒" : ""}</button>`).join("")}</div>
     <div class="plain">${staffSVG(current, clef)}</div>
     <div class="msg" style="min-height:30px;font-size:1.15rem">${feedback}</div>
     <div class="answers">${STEPS.map((st, i) => `<button data-a="${i}">${english ? st : SOLFEGE[i]}</button>`).join("")}</div>
     <label class="toggle plain" for="eng">Nombres en inglés (C, D, E…) <input id="eng" type="checkbox" ${english ? "checked" : ""}></label>
     <div class="small muted num" style="text-align:center">Aciertos ${correct}/${total} · racha ${streakN} · mejor racha ${S.bestReadStreak}</div>`;
-    app.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { range = +b.dataset.r; next(); draw(); });
+    app.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { if (+b.dataset.r && !premium) { go("premium"); return; } range = +b.dataset.r; next(); draw(); });
     document.getElementById("eng").onchange = e => { english = e.target.checked; draw(); };
     app.querySelectorAll("[data-a]").forEach(b => b.onclick = () => {
       total++; playMidi([midiOf(current)]);
@@ -1034,6 +1034,7 @@ function viewReading(clef) {
   next(); draw();
 }
 function viewIntervals() {
+  if (!premium) { app.innerHTML = topbar("Oído: intervalos", "solfeo") + premiumGate("Oído: intervalos"); return; }
   const EASY = [["3.ª mayor", 4, "Do–Mi"], ["5.ª justa", 7, "Do–Sol"], ["8.ª", 12, "Do–Do"]];
   const ALL = [["2.ª mayor", 2, "Do–Re"], ["3.ª menor", 3, "Do–Mi♭"], ["3.ª mayor", 4, "Do–Mi"], ["4.ª justa", 5, "Do–Fa"], ["5.ª justa", 7, "Do–Sol"], ["6.ª mayor", 9, "Do–La"], ["8.ª", 12, "Do–Do"]];
   let hard = false, root = 60, current = EASY[0], feedback = "Pulsa «Escuchar».", correct = 0, total = 0;
@@ -1290,6 +1291,7 @@ function viewCircle() {
       <span class="tiny">${c.notes.join(" – ")}</span></button>`;
 
   function panel() {
+    if (!premium && cfS.tab !== "explorar" && cfS.tab !== "escalas") { P().innerHTML = premiumGate("Progresiones, emociones y preguntas"); return; }
     if (cfS.tab === "explorar") explore();
     else if (cfS.tab === "progresiones") progs();
     else if (cfS.tab === "escalas") scalesView();
@@ -1423,7 +1425,7 @@ function viewCircle() {
     const notes = scaleNotes(semi, letters), root = notes[0].pc, midi = semi.map(s => 60 + root + s).concat(72 + root);
     const colors = notes.concat(notes[0]).map(n => NOTE_HEX[LET.indexOf(n.name.replace(/[^A-Za-z]/g, ""))]);
     P().innerHTML = `
-    <div class="chips">${["Mayor", "Menor", "Blues", "Países"].map(g => `<button data-s="${SCALES.find(s => s[2] === g)[0]}" class="${g === group ? "on" : ""}">${g}</button>`).join("")}</div>
+    <div class="chips">${["Mayor", "Menor", "Blues", "Países"].map(g => `<button data-s="${SCALES.find(s => s[2] === g)[0]}" class="${g === group ? "on" : ""}">${g}${g === "Mayor" || premium ? "" : " 🔒"}</button>`).join("")}</div>
     ${group === "Países" ? `<div class="chips">${SCALES.filter(s => s[2] === group).map(s => `<button data-s="${s[0]}" class="${s[0] === id ? "on" : ""}">${s[1]}</button>`).join("")}</div>` : ""}
     <section class="plain stack">
       <h3>${notes[0].name} · ${name}</h3><div class="small muted">${tip}</div>
@@ -1432,10 +1434,14 @@ function viewCircle() {
       <div class="row"><button class="btn" id="cf-splay" style="--tint:#5856d6">${icon("play", 16)} Escuchar</button></div>
     </section>
     <div class="tiny muted">Gira el agrupador para cambiar la nota en la que empieza la escala.</div>`;
+    if (group !== "Mayor" && !premium) {
+      P().querySelector("section").outerHTML = premiumGate("Escalas menores, de blues y por países");
+      P().lastElementChild.remove();
+    }
     P().querySelectorAll("[data-s]").forEach(b => b.onclick = () => { stopSeq(); cfS.scale = b.dataset.s; cfSave(); scalesView(); });
     paintChips();
     const btn = document.getElementById("cf-splay");
-    btn.onclick = () => {
+    if (btn) btn.onclick = () => {
       if (seq) { stopSeq(); scalesView(); return; }
       runSteps(btn, midi, .36, m => {
         const key = P().querySelector(`rect[data-m="${m}"]`), svg = key.ownerSVGElement;
@@ -1602,8 +1608,8 @@ function circleBanner() {
   return `<a class="cfbanner" href="#circulo"><span class="cf-mini" aria-hidden="true"></span><span style="flex:1;min-width:0"><h2>Círculo de quintas</h2><span class="small">Gira el agrupador, oye los acordes de cada tonalidad y practica progresiones.</span></span>${icon("chev", 20)}</a>`;
 }
 
-// ───────────────────────────── Premium (pago único de 2,99 €) ─────────────────────────────
-// Gratis: Fase 0 y Nivel 1. Premium: Niveles 2 y 3 y los niveles difíciles de los juegos.
+// ───────────────────────────── Premium (pago único de 4,99 €) ─────────────────────────────
+// Gratis: Fase 0, acordes mayores, dos juegos y la escala mayor. Premium: todo lo demás.
 // Android (Google Play) y Windows (Microsoft Store) cobran con la Digital Goods API de cada tienda.
 // En la web normal no hay tienda: funciona como demo gratuita y enseña dónde comprar la app.
 const PREMIUM = {
@@ -1612,7 +1618,7 @@ const PREMIUM = {
   microsoft: { method: "https://store.microsoft.com/billing", sku: "" },
   // Servidor pequeño (Cloudflare Worker) que confirma las compras de Google Play. Ver fuente/premium-worker.js.
   ackURL: "",
-  price: "2,99 €",
+  price: "4,99 €",
   links: {
     play: "",
     microsoft: "",
@@ -1624,7 +1630,12 @@ let premium = (() => { try { return localStorage.getItem(PREMIUM_KEY) === "1"; }
 let store = null; // { name: "play" | "microsoft", service, sku, method }
 try { if (document.referrer.startsWith("android-app://")) sessionStorage.setItem("twa", "1"); } catch (e) {}
 const inPlayApp = () => { try { return sessionStorage.getItem("twa") === "1"; } catch (e) { return false; } };
-const isLocked = l => l.level >= 2 && !premium;
+const isLocked = l => l.level >= 1 && !premium;
+function premiumGate(title) {
+  return `<section class="plain stack" style="text-align:center;align-items:center"><span style="color:#ff9500">${icon("lock", 36)}</span><b>${title}</b>
+    <div class="small muted">Incluido en Premium. Un solo pago de ${PREMIUM.price}.</div>
+    <a class="btn big" href="#premium" style="--tint:#ff9500;text-decoration:none">${icon("crown", 18)} Ver Premium</a></section>`;
+}
 function setPremium(v) {
   if (premium === v) return;
   premium = v; try { localStorage.setItem(PREMIUM_KEY, v ? "1" : "0"); } catch (e) {}
@@ -1677,7 +1688,7 @@ function premiumCard() {
   if (premium) return `<div class="plain row"><span class="badge" style="--tint:#ff9500;width:38px;height:38px">${icon("crown", 18)}</span><span style="flex:1"><b>Premium activado</b><br><span class="tiny muted">Tienes todo el curso. ¡Gracias por apoyar Piano Curso!</span></span></div>`;
   return `<a class="plain row" href="#premium" style="text-decoration:none;color:inherit">
     <span class="badge" style="--tint:#ff9500;width:38px;height:38px">${icon("crown", 18)}</span>
-    <span style="flex:1;min-width:0"><b>Piano Curso Premium</b><br><span class="tiny muted">Niveles 2 y 3, juegos avanzados y láminas A3 para imprimir. Pago único.</span></span>
+    <span style="flex:1;min-width:0"><b>Piano Curso Premium</b><br><span class="tiny muted">Niveles 1 a 3, todos los juegos y acordes, y las láminas para imprimir. Pago único.</span></span>
     ${icon("chev", 18, "var(--muted)")}</a>`;
 }
 function viewPremium() {
@@ -1690,15 +1701,18 @@ function viewPremium() {
     <div class="small">Un solo pago y es tuyo para siempre. Sin suscripción.</div>
   </section>
   <section class="plain stack"><b>Qué desbloqueas</b>
-    <div class="small row">${icon("lock", 16)} Niveles 2 y 3 de clásica, blues, jazz, pop, rock y Fundamentos</div>
-    <div class="small row">${icon("notes", 16)} Sus ejercicios, acordes y partituras recomendadas</div>
-    <div class="small row">${icon("spark", 16)} Juegos: notas con líneas adicionales, ritmo con corcheas y los niveles avanzados del círculo de quintas</div>
-    <div class="small row">${icon("print", 16)} <span>Dos láminas A3 en PDF para imprimir: <a href="#laminas">tabla de acordes y póster de referencia</a></span></div></section>
+    <div class="small row">${icon("lock", 16)} <span>Niveles 1, 2 y 3 de clásica, blues, jazz, pop, rock y Fundamentos</span></div>
+    <div class="small row">${icon("keys", 16)} <span>Todos los tipos de acorde</span></div>
+    <div class="small row">${icon("spark", 16)} <span>Todos los juegos de notas y sus niveles, la lectura avanzada y el oído</span></div>
+    <div class="small row">${icon("notes", 16)} <span>El círculo de quintas completo: escalas, progresiones, emociones y preguntas</span></div>
+    <div class="small row">${icon("print", 16)} <span>Láminas en PDF para imprimir: tabla de acordes y póster de referencia</span></div>
+    <a class="small" href="#laminas">Ver las láminas</a></section>
   <section class="plain stack"><b>Siempre gratis</b>
-    <div class="small row">${icon("check", 16)} Fase 0 y Nivel 1 de todos los estilos</div>
-    <div class="small row">${icon("check", 16)} Plan diario, cronómetro, metrónomo y progreso</div>
-    <div class="small row">${icon("check", 16)} El círculo de quintas: acordes, progresiones y ejercicios fáciles</div>
-    <div class="small row">${icon("check", 16)} Las partituras de IMSLP, MuseScore y Mutopia</div></section>
+    <div class="small row">${icon("check", 16)} <span>La Fase 0 completa y los acordes mayores</span></div>
+    <div class="small row">${icon("check", 16)} <span>Los juegos «Nombra la nota» y «Al teclado», en básico</span></div>
+    <div class="small row">${icon("check", 16)} <span>Círculo de quintas: explorar y escala mayor</span></div>
+    <div class="small row">${icon("check", 16)} <span>Plan diario, cronómetro, metrónomo, progreso, símbolos y manual</span></div>
+  </section>
   ${premium ? `<div class="plain row" style="color:var(--ok);font-weight:700">${icon("check", 18)} Ya tienes Premium. ¡Gracias!</div>`
     : where === "store" ? `<div class="stack"><button class="btn big" id="p-buy" style="--tint:#ff9500">Desbloquear por ${PREMIUM.price}</button>
         <button class="btn soft" id="p-restore" style="--tint:#ff9500">Restaurar compra</button><div class="small muted" id="p-msg" role="status"></div>
@@ -1743,6 +1757,7 @@ function viewSheets() {
   <section class="grad stack" style="--c1:#ff9500;--c2:#ff2d55">
     ${icon("print", 40)}<h1>Láminas A3 para imprimir</h1>
     <div class="small">Dos láminas para colgar junto al piano y tenerlo todo a la vista mientras practicas. ${premium ? "Incluidas en tu Premium." : "Incluidas en Piano Curso Premium."}</div>
+    <div class="small">¿Las necesitas en A2, A1 o más grandes? <a href="#contacto" style="color:inherit">Pídelas desde el formulario de contacto</a>.</div>
   </section>
   ${SHEETS.map(sh => `<section class="plain stack">
     <h2 style="margin:0">${sh.title}</h2>
@@ -1758,7 +1773,7 @@ function viewSheets() {
     <div class="small muted" id="sh-msg" role="status"></div></section>`
     : `<section class="plain stack" style="align-items:center;text-align:center">
     <span style="color:#ff9500">${icon("lock", 36)}</span><b>Desbloquéalas con Premium</b>
-    <div class="small muted">Un solo pago de ${PREMIUM.price} y tienes los Niveles 2 y 3, los juegos avanzados y las dos láminas en PDF para imprimir.</div>
+    <div class="small muted">Un solo pago de ${PREMIUM.price} y tienes niveles 1 a 3, todos los juegos y acordes, y las láminas en PDF.</div>
     <a class="btn big" href="#premium" style="--tint:#ff9500;text-decoration:none">${icon("crown", 18)} Ver Premium</a></section>`}`;
   app.querySelectorAll("[data-sheet]").forEach(b => b.onclick = async () => {
     const sh = SHEETS.find(x => x.id === b.dataset.sheet), msg = document.getElementById("sh-msg");
@@ -1781,7 +1796,7 @@ function viewLocked(l) {
   app.innerHTML = topbar(l.title, `estilo-${l.style}`) + `
   <section class="plain stack" style="align-items:center;text-align:center">
     <span style="color:${s.c1}">${icon("lock", 44)}</span><h2>${esc(l.title)}</h2>
-    <div class="muted">Esta lección es del ${LEVELS[l.level].name}, que forma parte de Premium. La Fase 0 y el Nivel 1 son gratis.</div>
+    <div class="muted">Esta lección es del ${LEVELS[l.level].name}, que forma parte de Premium. La Fase 0 es gratis.</div>
     <a class="btn big" href="#premium" style="--tint:#ff9500;text-decoration:none">${icon("crown", 18)} Ver Premium</a>
   </section>`;
 }

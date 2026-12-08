@@ -192,7 +192,8 @@ const store = {
 };
 const S = Object.assign({ clef: "sol", level: "easy", names: "both", color: "after", sound: "on", game: "nombra" }, store.get("settings", {}));
 const save = () => store.set("settings", S);
-// Premium (se compra en Piano Curso › Premium): notas con líneas adicionales y ritmo con corcheas.
+// Premium (se compra en Piano Curso › Premium). Gratis: «Nombra la nota» y «Al teclado» en básico.
+const FREE_GAMES = ["nombra", "teclado", "mapa"];
 const PREMIUM = (() => { try { return localStorage.getItem("pianocurso.premium") === "1"; } catch (e) { return false; } })();
 const PREMIUM_URL = "index.html#premium";
 if (!PREMIUM && S.level === "full") S.level = "easy";
@@ -327,7 +328,7 @@ const GAMES = [
 ];
 const gameColor = k => (GAMES.find(g => g[0] === k) || GAMES[0])[2];
 function renderTabs() {
-  document.getElementById("games").innerHTML = GAMES.map(([k, t, c]) => `<button type="button" id="tab-${k}" class="${S.game === k ? "on" : ""}" data-g="${k}" style="--g:${c}"><i></i>${t}</button>`).join("");
+  document.getElementById("games").innerHTML = GAMES.map(([k, t, c]) => `<button type="button" id="tab-${k}" class="${S.game === k ? "on" : ""}" data-g="${k}" style="--g:${c}"><i></i>${t}${PREMIUM || FREE_GAMES.includes(k) ? "" : " 🔒"}</button>`).join("");
   document.getElementById("stage").style.setProperty("--g", gameColor(S.game));
   const on = document.getElementById("tab-" + S.game); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
@@ -350,6 +351,10 @@ document.addEventListener("keydown", e => { if (keyHandler && !e.metaKey && !e.c
 
 function startGame() {
   cleanup(); cleanup = () => {}; keyHandler = null;
+  if (!PREMIUM && !FREE_GAMES.includes(S.game)) {
+    document.getElementById("stage").innerHTML = `<div style="text-align:center;padding:30px 10px"><div style="font-size:2.4rem">🔒</div><h2>${GAMES.find(g => g[0] === S.game)[1]}</h2><p>Este juego viene con Premium.</p><p><a href="${PREMIUM_URL}">Ver Premium</a></p></div>`;
+    return;
+  }
   ({ nombra: gameName, reloj: gameClock, teclado: gameKeys, coloca: gamePlace, colores: gameColors, oido: gameEar, ritmo: gameRhythm, compas: gameBeat, parejas: gamePairs, mapa: gameMap })[S.game]();
 }
 
