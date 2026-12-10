@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Inter:wght@400;500;600;700&family=Noto+Music&display=swap">
 <style>
 /* Layout: una columna (máx. 760px): cabecera, ajustes, pestañas de juego y una tarjeta de juego con el pentagrama protagonista.
-   Mismos tokens que la app Piano Curso; los 7 colores de nota salen del pentagrama de Rubén. */
+   Mismos tokens que la app TeclaDo; los 7 colores de nota salen del pentagrama de Rubén. */
 :root {
   --bg: #f4f3fb; --surface: #ffffff; --surface-2: #ecebf6; --fg: #1d1b2e; --muted: #67647e; --line: #d9d7ea;
   --accent: #5856d6; --ok: #2fb35a; --bad: #e5484d; --key-white: #ffffff; --key-black: #1d1b2e; --key-line: #2b2940;
@@ -192,7 +192,7 @@ const store = {
 };
 const S = Object.assign({ clef: "sol", level: "easy", names: "both", color: "after", sound: "on", game: "nombra" }, store.get("settings", {}));
 const save = () => store.set("settings", S);
-// Premium (se compra en Piano Curso › Premium). Gratis: «Nombra la nota» y «Al teclado» en básico.
+// Premium (se compra en TeclaDo › Premium). Gratis: «Nombra la nota» y «Al teclado» en básico.
 const FREE_GAMES = ["nombra", "teclado", "mapa"];
 const PREMIUM = (() => { try { return localStorage.getItem("pianocurso.premium") === "1"; } catch (e) { return false; } })();
 const PREMIUM_URL = "index.html#premium";

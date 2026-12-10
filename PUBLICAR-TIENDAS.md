@@ -1,4 +1,4 @@
-# Publicar Piano Curso en Google Play y Microsoft Store
+# Publicar TeclaDo en Google Play y Microsoft Store
 
 La app de Android y la de Windows son **la misma web** (`https://mhowani.github.io/piano-curso/`) metida en un paquete de tienda:
 
@@ -29,7 +29,7 @@ Los dos paquetes se generan gratis en **[PWABuilder](https://www.pwabuilder.com)
 1. En <https://www.pwabuilder.com> pega `https://mhowani.github.io/piano-curso/` y pulsa **Start**.
 2. **Package For Stores › Android › Generate Package**. En *Options* pon:
    - Package ID: `io.github.mhowani.pianocurso`
-   - App name: `Piano Curso` · Launcher name: `Piano Curso`
+   - App name: `TeclaDo` · Launcher name: `TeclaDo`
    - Signing key: **Create new**. Rellena tu nombre y una contraseña que no olvides.
 3. Descarga el ZIP. Dentro hay:
    - `app-release-signed.aab` → lo que se sube a Google Play.
@@ -38,7 +38,7 @@ Los dos paquetes se generan gratis en **[PWABuilder](https://www.pwabuilder.com)
    - `assetlinks.json` → ver el paso 1.4.
 
 ### 1.3 Crear la app en Play Console
-1. **Crear aplicación**: nombre *Piano Curso*, idioma español (España), *Aplicación*, *Gratis*.
+1. **Crear aplicación**: nombre *TeclaDo*, idioma español (España), *Aplicación*, *Gratis*.
 2. **Ficha de Play Store**:
    - Descripción breve (máx. 80): `Aprende piano desde cero, gratis: solfeo, técnica y repertorio por estilos.`
    - Descripción completa: puedes copiar la del manual o la de la web.
@@ -69,7 +69,7 @@ Si prefieres, dímelo cuando tengas las huellas y lo preparo yo.
 
 ### 2.1 Cuenta de desarrollador (solo tú)
 1. Entra en <https://storedeveloper.microsoft.com> con tu cuenta Microsoft y elige **Individual**. Para particulares es **gratis** desde 2025; solo piden verificar la identidad (DNI y un selfie).
-2. En **Partner Center › Apps y juegos › Nueva aplicación › MSIX o PWA**, reserva el nombre **Piano Curso**.
+2. En **Partner Center › Apps y juegos › Nueva aplicación › MSIX o PWA**, reserva el nombre **TeclaDo**.
 3. Abre la app reservada › **Identidad del producto** y apunta tres datos: *Package/Identity/Name*, *Package/Identity/Publisher* (empieza por `CN=`) y *Package/Properties/PublisherDisplayName*.
 
 ### 2.2 Generar el paquete
@@ -106,12 +106,12 @@ El código ya está hecho. En `fuente/app.html` (constante `PREMIUM`) solo hay q
 1. **Perfil de pagos**: Play Console › *Configuración › Perfil de pagos*. Rellena tu nombre, dirección, NIF y cuenta bancaria. Sin esto no deja crear productos.
 2. **Crear el producto**: tu app › *Monetizar › Productos › Productos integrados en la aplicación › Crear producto*:
    - ID de producto: `premium` (no se puede cambiar después).
-   - Nombre: `Piano Curso Premium`. Descripción: `Desbloquea todo el curso, los juegos y las láminas.`
+   - Nombre: `TeclaDo Premium`. Descripción: `Desbloquea todo el curso, los juegos y las láminas.`
    - Precio: **4,99 €** (Google calcula el resto de países). **Activar**.
 3. **Paquete con pagos**: al generar el paquete en PWABuilder (paso 1.2), en *All settings* activa **Google Play Billing**. Si no aparece esa opción, dímelo y lo genero con Bubblewrap (`"playBilling": { "enabled": true }`).
 4. **Confirmar las compras (obligatorio)**: Google devuelve el dinero si una compra no se confirma en 3 días, y eso necesita un pequeño servidor gratuito:
    1. En <https://console.cloud.google.com> crea un proyecto, activa la **Google Play Android Developer API** y crea una **cuenta de servicio** › *Claves › Añadir clave › JSON*. Se descarga un archivo: no lo compartas con nadie.
-   2. En Play Console › *Usuarios y permisos › Invitar usuario*, pega el correo de esa cuenta de servicio y dale el permiso **Ver datos financieros, pedidos y respuestas a encuestas de cancelación** y **Gestionar pedidos y suscripciones** solo para Piano Curso.
+   2. En Play Console › *Usuarios y permisos › Invitar usuario*, pega el correo de esa cuenta de servicio y dale el permiso **Ver datos financieros, pedidos y respuestas a encuestas de cancelación** y **Gestionar pedidos y suscripciones** solo para TeclaDo.
    3. En <https://dash.cloudflare.com> (cuenta gratis) › *Workers & Pages › Create › Worker*, pega el contenido de `fuente/premium-worker.js` y despliega.
    4. En el Worker › *Settings › Variables and Secrets*: secreto `GOOGLE_SA` con todo el texto del JSON, y texto `PACKAGE_NAME` = `io.github.mhowani.pianocurso`.
    5. Copia la dirección del Worker (`https://….workers.dev`) en `PREMIUM.ackURL` de `fuente/app.html`.

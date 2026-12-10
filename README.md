@@ -1,6 +1,6 @@
-# Piano Curso (web)
+# TeclaDo (web)
 
-Versión web de la app Piano Curso: plan diario de 15 a 60 minutos, curso por estilos (Fase 0 y niveles 1 a 3 de clásica, blues, jazz, pop y rock), solfeo, tabla de acordes, ejercicios exportables a MusicXML para MuseScore, metrónomo y progreso.
+Versión web de la app TeclaDo: plan diario de 15 a 60 minutos, curso por estilos (Fase 0 y niveles 1 a 3 de clásica, blues, jazz, pop y rock), solfeo, tabla de acordes, ejercicios exportables a MusicXML para MuseScore, metrónomo y progreso.
 
 Todo está en un solo archivo, `index.html`, sin servidor ni dependencias. El progreso se guarda en el navegador de cada dispositivo (en Progreso › Copia de seguridad puedes pasarlo de uno a otro).
 

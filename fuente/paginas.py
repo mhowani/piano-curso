@@ -9,10 +9,10 @@ UPDATED = "22 de noviembre de 2026"
 
 PRIVACY = {
     "title": "Política de privacidad",
-    "intro": f"Última actualización: {UPDATED}. Piano Curso es un proyecto personal, gratuito y sin publicidad para aprender piano. Esta política explica qué datos se tratan en la web y en la app, para qué y qué derechos tienes, según el Reglamento General de Protección de Datos (RGPD) y la Ley Orgánica 3/2018 (LOPDGDD).",
+    "intro": f"Última actualización: {UPDATED}. TeclaDo es un proyecto personal, gratuito y sin publicidad para aprender piano. Esta política explica qué datos se tratan en la web y en la app, para qué y qué derechos tienes, según el Reglamento General de Protección de Datos (RGPD) y la Ley Orgánica 3/2018 (LOPDGDD).",
     "sections": [
         ("responsable", "Quién es el responsable", [
-            ("p", "El responsable del tratamiento es **Rubén**, titular de Piano Curso, con residencia en España. Para cualquier asunto de privacidad puedes escribirle desde el [formulario de contacto](" + WEB + "#contacto)."),
+            ("p", "El responsable del tratamiento es **Rubén**, titular de TeclaDo, con residencia en España. Para cualquier asunto de privacidad puedes escribirle desde el [formulario de contacto](" + WEB + "#contacto)."),
         ]),
         ("resumen", "En resumen", [
             ("ul", [
@@ -58,7 +58,7 @@ PRIVACY = {
 
 MANUAL = {
     "title": "Manual de usuario",
-    "intro": "Piano Curso te acompaña desde cero: cada día te propone una sesión a tu medida con solfeo, técnica y repertorio. La web y la app de iPhone, iPad y Mac funcionan igual. Aquí tienes cómo usar cada parte.",
+    "intro": "TeclaDo te acompaña desde cero: cada día te propone una sesión a tu medida con solfeo, técnica y repertorio. La web y la app de iPhone, iPad y Mac funcionan igual. Aquí tienes cómo usar cada parte.",
     "sections": [
         ("empezar", "Primeros pasos", [
             ("ul", [
@@ -115,10 +115,12 @@ MANUAL = {
             ("ul", [
                 "**Velocidad:** del 50 % al 125 %, para estudiar despacio.",
                 "**Manos:** toca las dos, solo la derecha o solo la izquierda (la otra se silencia).",
+                "**Sonido:** elige entre piano, piano eléctrico, órgano, marimba, cuerdas y clavecín (en la app, en el botón de ajustes junto a la velocidad). Se recuerda para toda la app.",
                 "**Notas de color:** colorea las notas de la partitura igual que las teclas.",
                 "**Repetir compases:** toca el número de un compás (encima del pentagrama) y se repite sin parar. Toca otro número para ampliar la selección, o uno ya seleccionado para quitarla.",
                 "Toca una nota de la partitura para empezar desde ahí.",
                 "Hay dos piezas gratis (Himno a la alegría y Fray Santiago); el resto es Premium.",
+                "**Tocar y escribir:** pulsa **Tocar y escribir partitura**, elige tempo y compás y pulsa **Grabar**. Tras una cuenta atrás de un compás, toca en un teclado MIDI (o en las teclas de la pantalla) y la partitura se va escribiendo sola. Al terminar, ponle título y guárdala en Mis partituras. Las notas por debajo del Do central van en la mano izquierda. En la web, el teclado MIDI solo funciona con Chrome o Edge.",
                 "**Mis partituras:** pulsa **Abrir MusicXML** y elige un archivo .musicxml, .xml o .mxl exportado desde MuseScore, Finale o Sibelius. Se guarda en tu dispositivo y es gratis. Funciona mejor con partituras de piano; las ligaduras y los grupos irregulares se simplifican.",
             ]),
         ]),
@@ -179,7 +181,7 @@ def page_html(doc, slug, description, other):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#5856d6">
-<title>{title} · Piano Curso</title>
+<title>{title} · TeclaDo</title>
 <meta name="description" content="{html.escape(description)}">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="{WEB}{slug}.html">
@@ -187,8 +189,8 @@ def page_html(doc, slug, description, other):
 <link rel="apple-touch-icon" href="icon.png">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="es_ES">
-<meta property="og:site_name" content="Piano Curso">
-<meta property="og:title" content="{title} · Piano Curso">
+<meta property="og:site_name" content="TeclaDo">
+<meta property="og:title" content="{title} · TeclaDo">
 <meta property="og:description" content="{html.escape(description)}">
 <meta property="og:url" content="{WEB}{slug}.html">
 <meta property="og:image" content="{WEB}og-image.png">
@@ -217,12 +219,12 @@ footer {{ text-align: center; color: var(--muted); font-size: .9rem; margin-top:
 </head>
 <body>
 <div class="wrap">
-<a class="back" href="index.html">‹ Volver a Piano Curso</a>
+<a class="back" href="index.html">‹ Volver a TeclaDo</a>
 <header class="hero"><h1>{title}</h1><p>{inline_html(doc["intro"])}</p></header>
 <nav class="toc" aria-label="Índice"><ol>{toc}</ol></nav>
 <main>
 {body}</main>
-<footer><a href="index.html">Piano Curso</a> · <a href="{other[0]}">{other[1]}</a> · <a href="index.html#contacto">Contacto</a></footer>
+<footer><a href="index.html">TeclaDo</a> · <a href="{other[0]}">{other[1]}</a> · <a href="index.html#contacto">Contacto</a></footer>
 </div>
 </body>
 </html>
@@ -259,10 +261,10 @@ def swift_file():
 if __name__ == "__main__":
     root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
     open(os.path.join(root, "privacidad.html"), "w", encoding="utf-8").write(page_html(PRIVACY, "privacidad",
-        "Política de privacidad de Piano Curso: qué datos se tratan (solo los del formulario de contacto), para qué y cómo ejercer tus derechos según el RGPD.",
+        "Política de privacidad de TeclaDo: qué datos se tratan (solo los del formulario de contacto), para qué y cómo ejercer tus derechos según el RGPD.",
         ("manual.html", "Manual de usuario")))
     open(os.path.join(root, "manual.html"), "w", encoding="utf-8").write(page_html(MANUAL, "manual",
-        "Manual de usuario de Piano Curso: cómo usar el plan diario, el curso por estilos, la tabla de acordes, los símbolos, el círculo de quintas, los ejercicios para MuseScore, el solfeo, el metrónomo y el progreso.",
+        "Manual de usuario de TeclaDo: cómo usar el plan diario, el curso por estilos, la tabla de acordes, los símbolos, el círculo de quintas, los ejercicios para MuseScore, el solfeo, el metrónomo y el progreso.",
         ("privacidad.html", "Política de privacidad")))
     if len(sys.argv) > 1:
         open(os.path.join(sys.argv[1], "InfoContent.swift"), "w", encoding="utf-8").write(swift_file())

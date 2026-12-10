@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#5856d6">
-<meta name="description" content="Juegos gratis para memorizar las notas del piano: lectura en clave de Sol y de Fa, notas por colores, oído y ritmo. Parte de Piano Curso.">
+<meta name="description" content="Juegos gratis para memorizar las notas del piano: lectura en clave de Sol y de Fa, notas por colores, oído y ritmo. Parte de TeclaDo.">
 <meta name="keywords" content="juegos de notas musicales, aprender notas del piano, lectura de notas, clave de sol, clave de fa, solfeo para principiantes, juegos de música gratis">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://mhowani.github.io/piano-curso/juegos.html">
@@ -14,9 +14,9 @@
 <script src="pwa.js" defer></script>
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
-<meta property="og:site_name" content="Piano Curso">
-<meta property="og:title" content="Juegos de notas · Piano Curso">
-<meta property="og:description" content="Juegos gratis para memorizar las notas del piano: lectura en clave de Sol y de Fa, notas por colores, oído y ritmo. Parte de Piano Curso.">
+<meta property="og:site_name" content="TeclaDo">
+<meta property="og:title" content="Juegos de notas · TeclaDo">
+<meta property="og:description" content="Juegos gratis para memorizar las notas del piano: lectura en clave de Sol y de Fa, notas por colores, oído y ritmo. Parte de TeclaDo.">
 <meta property="og:url" content="https://mhowani.github.io/piano-curso/juegos.html">
 <meta property="og:image" content="https://mhowani.github.io/piano-curso/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Inter:wght@400;500;600;700&family=Noto+Music&display=swap">
 <style>
 /* Layout: una columna (máx. 760px): cabecera, ajustes, pestañas de juego y una tarjeta de juego con el pentagrama protagonista.
-   Mismos tokens que la app Piano Curso; los 7 colores de nota salen del pentagrama de Rubén. */
+   Mismos tokens que la app TeclaDo; los 7 colores de nota salen del pentagrama de Rubén. */
 :root {
   --bg: #f4f3fb; --surface: #ffffff; --surface-2: #ecebf6; --fg: #1d1b2e; --muted: #67647e; --line: #d9d7ea;
   --accent: #5856d6; --ok: #2fb35a; --bad: #e5484d; --key-white: #ffffff; --key-black: #1d1b2e; --key-line: #2b2940;
@@ -180,7 +180,7 @@ svg.rhythm { width: 100%; max-width: 520px; height: auto; display: block; margin
 <body>
 <main>
   <header>
-    <a class="volver" href="index.html#solfeo">‹ Piano Curso</a>
+    <a class="volver" href="index.html#solfeo">‹ TeclaDo</a>
     <div class="rainbow" aria-hidden="true"><i style="background:var(--n0)"></i><i style="background:var(--n1)"></i><i style="background:var(--n2)"></i><i style="background:var(--n3)"></i><i style="background:var(--n4)"></i><i style="background:var(--n5)"></i><i style="background:var(--n6)"></i></div>
     <h1>Juegos de notas</h1>
     <p class="muted small" style="margin:0">Aprende las notas del Do2 al Do6 con los colores de tu pentagrama: léelas, escúchalas, tócalas a tiempo y llévalas al teclado. Los juegos de lectura insisten más en las notas que fallas.</p>
@@ -219,7 +219,7 @@ const store = {
 };
 const S = Object.assign({ clef: "sol", level: "easy", names: "both", color: "after", sound: "on", game: "nombra" }, store.get("settings", {}));
 const save = () => store.set("settings", S);
-// Premium (se compra en Piano Curso › Premium). Gratis: «Nombra la nota» y «Al teclado» en básico.
+// Premium (se compra en TeclaDo › Premium). Gratis: «Nombra la nota» y «Al teclado» en básico.
 const FREE_GAMES = ["nombra", "teclado", "mapa"];
 const PREMIUM = (() => { try { return localStorage.getItem("pianocurso.premium") === "1"; } catch (e) { return false; } })();
 const PREMIUM_URL = "index.html#premium";
