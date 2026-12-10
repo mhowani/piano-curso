@@ -111,11 +111,12 @@ MANUAL = {
             ]),
         ]),
         ("partituras", "Partituras con piano y teclado", [
-            ("p", "En **Solfeo › Partituras** eliges una pieza y ves su partitura con las dos manos (clave de Sol arriba y de Fa abajo). Pulsa **Escuchar** para oírla al piano: una franja marca el punto por el que va y el teclado de abajo ilumina las teclas que suenan, cada una con el color de su nota."),
+            ("p", "En la pestaña **Partituras** eliges una pieza y ves su partitura con las dos manos (clave de Sol arriba y de Fa abajo). Pulsa **Escuchar** para oírla al piano: una franja marca el punto por el que va y el teclado de abajo ilumina las teclas que suenan, cada una con el color de su nota."),
             ("ul", [
                 "**Velocidad:** del 50 % al 125 %, para estudiar despacio.",
                 "**Manos:** toca las dos, solo la derecha o solo la izquierda (la otra se silencia).",
                 "**Notas de color:** colorea las notas de la partitura igual que las teclas.",
+                "**Repetir compases:** toca el número de un compás (encima del pentagrama) y se repite sin parar. Toca otro número para ampliar la selección, o uno ya seleccionado para quitarla.",
                 "Toca una nota de la partitura para empezar desde ahí.",
                 "Hay dos piezas gratis (Himno a la alegría y Fray Santiago); el resto es Premium.",
                 "**Mis partituras:** pulsa **Abrir MusicXML** y elige un archivo .musicxml, .xml o .mxl exportado desde MuseScore, Finale o Sibelius. Se guarda en tu dispositivo y es gratis. Funciona mejor con partituras de piano; las ligaduras y los grupos irregulares se simplifican.",
