@@ -110,14 +110,25 @@ MANUAL = {
                 "**Adivina** y **Preguntas:** juegos para repasar.",
             ]),
         ]),
+        ("partituras", "Partituras con piano y teclado", [
+            ("p", "En **Solfeo › Partituras** eliges una pieza y ves su partitura con las dos manos (clave de Sol arriba y de Fa abajo). Pulsa **Escuchar** para oírla al piano: una franja marca el punto por el que va y el teclado de abajo ilumina las teclas que suenan, cada una con el color de su nota."),
+            ("ul", [
+                "**Velocidad:** del 50 % al 125 %, para estudiar despacio.",
+                "**Manos:** toca las dos, solo la derecha o solo la izquierda (la otra se silencia).",
+                "**Notas de color:** colorea las notas de la partitura igual que las teclas.",
+                "Toca una nota de la partitura para empezar desde ahí.",
+                "Hay dos piezas gratis (Himno a la alegría y Fray Santiago); el resto es Premium.",
+                "**Mis partituras:** pulsa **Abrir MusicXML** y elige un archivo .musicxml, .xml o .mxl exportado desde MuseScore, Finale o Sibelius. Se guarda en tu dispositivo y es gratis. Funciona mejor con partituras de piano; las ligaduras y los grupos irregulares se simplifican.",
+            ]),
+        ]),
         ("metronomo", "Cronómetro y metrónomo", [
             ("p", "Se abre con el botón ▶ de cada bloque, con **Practicar con cronómetro y metrónomo** en una lección o desde **Solfeo › Metrónomo**. Activa el metrónomo y elige las pulsaciones por minuto (de 40 a 200). El primer tiempo de cada compás suena más fuerte. A partir de 30 segundos puedes **Guardar** la sesión."),
         ]),
         ("premium", "Gratis y Premium", [
             ("p", "Sin pagar tienes:"),
-            ("ul", ["La Fase 0 completa y los acordes mayores.", "Los juegos «Nombra la nota» y «Al teclado», en básico.", "Círculo de quintas: explorar y escala mayor.", "Plan diario, cronómetro, metrónomo, progreso, símbolos y manual."]),
+            ("ul", ["La Fase 0 completa y los acordes mayores.", "Los juegos «Nombra la nota» y «Al teclado», en básico.", "Círculo de quintas: explorar y escala mayor.", "Dos partituras para leer y escuchar.", "Plan diario, cronómetro, metrónomo, progreso, símbolos y manual."]),
             ("p", "**Premium** es un pago único de 4,99 €, sin suscripción, y desbloquea:"),
-            ("ul", ["Niveles 1, 2 y 3 de clásica, blues, jazz, pop, rock y Fundamentos.", "Todos los tipos de acorde.", "Todos los juegos de notas y sus niveles, la lectura avanzada y el oído.", "El círculo de quintas completo: escalas, progresiones, emociones y preguntas.", "Láminas en PDF para imprimir: tabla de acordes y póster de referencia."]),
+            ("ul", ["Niveles 1, 2 y 3 de clásica, blues, jazz, pop, rock y Fundamentos.", "Todos los tipos de acorde.", "Todos los juegos de notas y sus niveles, la lectura avanzada y el oído.", "Todas las partituras con piano y teclado.", "El círculo de quintas completo: escalas, progresiones, emociones y preguntas.", "Láminas en PDF para imprimir: tabla de acordes y póster de referencia."]),
             ("p", "¿Las necesitas en A2, A1 o más grandes? Pídelas desde el formulario de contacto."),
         ]),
         ("progreso", "Progreso y copia de seguridad", [

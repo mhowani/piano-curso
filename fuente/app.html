@@ -608,6 +608,8 @@ function route() {
   else if (h === "teclado") { tab = "solfeo"; viewKeyboard(); }
   else if (h === "lectura-sol" || h === "lectura-fa") { tab = "solfeo"; viewReading(h === "lectura-sol" ? "treble" : "bass"); }
   else if (h === "intervalos") { tab = "solfeo"; viewIntervals(); }
+  else if (h === "partituras") { tab = "solfeo"; scList(); }
+  else if (h.startsWith("partitura-")) { tab = "solfeo"; scView(h.slice(10)); }
   else if (h === "circulo") { tab = "solfeo"; viewCircle(); }
   else if (h === "progreso") { tab = "progreso"; viewProgress(); }
   else if (h === "contacto") { tab = ""; viewContact(); }
@@ -617,6 +619,299 @@ function route() {
   renderTabs(tab);
   window.scrollTo(0, 0);
 }
+
+// ===== Partituras: leer, escuchar y ver las teclas =====
+const PIECES = [{"id": "ode", "title": "Himno a la alegría", "composer": "Beethoven", "bpm": 100.0, "bpb": 4.0, "pickup": 0.0, "sig": "4/4", "key": 0, "free": true, "rh": "E4:1 E4:1 F4:1 G4:1 | G4:1 F4:1 E4:1 D4:1 | C4:1 C4:1 D4:1 E4:1 | E4:1.5 D4:.5 D4:2 | E4:1 E4:1 F4:1 G4:1 | G4:1 F4:1 E4:1 D4:1 | C4:1 C4:1 D4:1 E4:1 | D4:1.5 C4:.5 C4:2", "lh": "C3/G3:4 | G2/D3:4 | C3/G3:4 | G2/D3:4 | C3/G3:4 | G2/D3:4 | C3/G3:4 | G2/D3:2 C3/G3:2"}, {"id": "frere", "title": "Fray Santiago (Frère Jacques)", "composer": "Popular", "bpm": 100.0, "bpb": 4.0, "pickup": 0.0, "sig": "4/4", "key": 0, "free": true, "rh": "C4:1 D4:1 E4:1 C4:1 | C4:1 D4:1 E4:1 C4:1 | E4:1 F4:1 G4:2 | E4:1 F4:1 G4:2 | G4:.5 A4:.5 G4:.5 F4:.5 E4:1 C4:1 | G4:.5 A4:.5 G4:.5 F4:.5 E4:1 C4:1 | C4:1 G3:1 C4:2 | C4:1 G3:1 C4:2", "lh": "C3/G3:4 | C3/G3:4 | C3/G3:4 | C3/G3:4 | G2/D3:4 | G2/D3:4 | C3/G3:4 | C3/G3:4"}, {"id": "elisa", "title": "Para Elisa (inicio)", "composer": "Beethoven", "bpm": 76.0, "bpb": 1.5, "pickup": 0.5, "sig": "3/8", "key": 0, "free": false, "rh": "E5:.25 D#5:.25 | E5:.25 D#5:.25 E5:.25 B4:.25 D5:.25 C5:.25 | A4:.5 r:.25 C4:.25 E4:.25 A4:.25 | B4:.5 r:.25 E4:.25 G#4:.25 B4:.25 | C5:.5 r:.25 E4:.25 E5:.25 D#5:.25 | E5:.25 D#5:.25 E5:.25 B4:.25 D5:.25 C5:.25 | A4:.5 r:.25 C4:.25 E4:.25 A4:.25 | B4:.5 r:.25 E4:.25 C5:.25 B4:.25 | A4:1.5", "lh": "r:.5 | r:1.5 | A2:.25 E3:.25 A3:.25 r:.75 | E2:.25 E3:.25 G#3:.25 r:.75 | A2:.25 E3:.25 A3:.25 r:.75 | r:1.5 | A2:.25 E3:.25 A3:.25 r:.75 | E2:.25 E3:.25 G#3:.25 r:.75 | A2:.25 E3:.25 A3:.25 r:.75"}, {"id": "minueto", "title": "Minueto en Sol (inicio)", "composer": "Petzold", "bpm": 112.0, "bpb": 3.0, "pickup": 0.0, "sig": "3/4", "key": 1, "free": false, "rh": "D5:1 G4:.5 A4:.5 B4:.5 C5:.5 | D5:1 G4:1 G4:1 | E5:1 C5:.5 D5:.5 E5:.5 F#5:.5 | G5:1 G4:1 G4:1 | C5:1 D5:.5 C5:.5 B4:.5 A4:.5 | B4:1 C5:.5 B4:.5 A4:.5 G4:.5 | F#4:1 G4:.5 A4:.5 B4:.5 G4:.5 | A4:3", "lh": "G3/B3:3 | G3/B3:3 | C3/G3:3 | G2/D3:3 | C3/G3:3 | G2/D3:3 | D3/A3:3 | D3/A3:3"}];
+const SC_COLORS = ["#fd0050", "#ff9f00", "#ffe320", "#bdde59", "#0b00ff", "#6c58af", "#e92ea3"];
+const SC_PC = [0, 2, 4, 5, 7, 9, 11];
+function scPitch(s) {
+  const m = /^([A-G])(#|b)?(-?\d+)$/.exec(s); const L = "CDEFGAB".indexOf(m[1]), a = m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0, o = +m[3];
+  return { L, a, o, d: o * 7 + L, m: (o + 1) * 12 + SC_PC[L] + a };
+}
+function scParse(text) {
+  const ev = []; let t = 0;
+  text.replace(/\|/g, " ").split(/\s+/).filter(Boolean).forEach(tok => {
+    const [p, d] = tok.split(":"), dur = parseFloat(d);
+    if (p === "r") ev.push({ t, d: dur, rest: true, p: [] });
+    else ev.push({ t, d: dur, rest: false, p: p.split("/").map(scPitch).sort((x, y) => x.d - y.d) });
+    t += dur;
+  });
+  return ev;
+}
+function scPrepare(pc) {
+  const rh = scParse(pc.rh), lh = scParse(pc.lh);
+  const total = Math.max(...[rh, lh].map(a => a.length ? a[a.length - 1].t + a[a.length - 1].d : 0));
+  const bars = []; let s = 0;
+  if (pc.pickup > 0) { bars.push({ s: 0, l: pc.pickup }); s = pc.pickup; }
+  while (s < total - 1e-6) { bars.push({ s, l: pc.bpb }); s += pc.bpb; }
+  const minD = Math.min(...rh.concat(lh).map(e => e.d));
+  return { ...pc, rh, lh, total, bars, minD };
+}
+const SC_SHARPS = [38, 35, 39, 36, 33, 37, 34], SC_FLATS = [34, 37, 33, 36, 32, 35, 31];
+function scKeyAlt(k) { const alt = {}; if (k > 0) SC_SHARPS.slice(0, k).forEach(d => alt[d % 7] = 1); if (k < 0) SC_FLATS.slice(0, -k).forEach(d => alt[d % 7] = -1); return alt; }
+function scColor(p) { return SC_COLORS[p.L]; }
+function scMidiColor(m) { const pc = ((m % 12) + 12) % 12, i = SC_PC.indexOf(pc); return SC_COLORS[i >= 0 ? i : SC_PC.indexOf(pc - 1)]; }
+
+function scLayout(P, W) {
+  const g = 8, mx = 6, clefW = 40 + Math.abs(P.key) * 8 + 22;
+  const ppb = Math.max(32, 15 / P.minD);
+  const systems = []; let cur = [], sum = 0;
+  P.bars.forEach(b => {
+    const bw = b.l * ppb + 20;
+    if (cur.length && sum + bw > W - 2 * mx - clefW) { systems.push(cur); cur = []; sum = 0; }
+    cur.push({ ...b, bw }); sum += bw;
+  });
+  if (cur.length) systems.push(cur);
+  return systems.map((bars, si) => {
+    const tot = bars.reduce((a, b) => a + b.bw, 0), avail = W - 2 * mx - clefW;
+    const k = si < systems.length - 1 || tot > avail * .7 ? avail / tot : 1;
+    let x = mx + clefW; bars.forEach(b => { b.x = x; b.w = b.bw * k; x += b.w; });
+    return { bars, g, W, clefW, mx, first: si === 0, last: si === systems.length - 1 };
+  });
+}
+function scX(sys, t) {
+  const b = sys.bars.find(b => t >= b.s - 1e-6 && t < b.s + b.l - 1e-6) || sys.bars[sys.bars.length - 1];
+  return b.x + 10 + (t - b.s) / b.l * (b.w - 20);
+}
+function scSystemSVG(P, sys, colored) {
+  const g = sys.g, TT = 5 * g, TB = TT + 4 * g, BT = TB + 6 * g, BB = BT + 4 * g, H = BB + 4 * g;
+  let s = `<svg class="sc-sys" viewBox="0 0 ${sys.W} ${H}" width="100%" style="display:block;max-width:${sys.W}px">`;
+  const line = (x1, y1, x2, y2, w = 1) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="${w}"/>`;
+  const xEnd = sys.bars[sys.bars.length - 1].x + sys.bars[sys.bars.length - 1].w;
+  for (let i = 0; i < 5; i++) s += line(sys.mx, TT + i * g, xEnd, TT + i * g, .9) + line(sys.mx, BT + i * g, xEnd, BT + i * g, .9);
+  s += line(sys.mx, TT, sys.mx, BB, 1.4);
+  const fam = `font-family='"Noto Music","Bravura","Apple Symbols","Segoe UI Symbol",serif'`;
+  s += `<text x="${sys.mx + 4}" y="${TB + g * .55}" font-size="${g * 6.2}" fill="currentColor" ${fam}>𝄞</text><text x="${sys.mx + 4}" y="${BT + g * 2.1}" font-size="${g * 3.5}" fill="currentColor" ${fam}>𝄢</text>`;
+  // armadura
+  for (let i = 0; i < Math.abs(P.key); i++) {
+    const dT = (P.key > 0 ? SC_SHARPS : SC_FLATS)[i], x = sys.mx + 34 + i * 8;
+    s += `<text x="${x}" y="${TB - (dT - 30) * g / 2 + g * .6}" font-size="${g * 2.2}" fill="currentColor" ${fam}>${P.key > 0 ? "♯" : "♭"}</text>`;
+    s += `<text x="${x}" y="${BB - (dT - 14 - 18) * g / 2 + g * .6}" font-size="${g * 2.2}" fill="currentColor" ${fam}>${P.key > 0 ? "♯" : "♭"}</text>`;
+  }
+  if (sys.first) {
+    const [n, d] = P.sig.split("/"), x = sys.mx + 34 + Math.abs(P.key) * 8 + 4;
+    [[TT, TB], [BT, BB]].forEach(([a]) => { s += `<text x="${x}" y="${a + 2 * g - 2}" font-size="${g * 2.4}" font-weight="700" fill="currentColor" text-anchor="middle">${n}</text><text x="${x}" y="${a + 4 * g - 1}" font-size="${g * 2.4}" font-weight="700" fill="currentColor" text-anchor="middle">${d}</text>`; });
+  }
+  sys.bars.forEach((b, i) => {
+    const xe = b.x + b.w;
+    if (sys.last && i === sys.bars.length - 1) s += line(xe - 4, TT, xe - 4, BB, 1) + line(xe, TT, xe, BB, 3);
+    else s += line(xe, TT, xe, TB, 1) + line(xe, BT, xe, BB, 1);
+  });
+  const alt = scKeyAlt(P.key);
+  const drawStaff = (evs, clef, yb) => {
+    const base = clef === "t" ? 30 : 18;
+    const y = d => yb - (d - base) * g / 2;
+    evs.forEach(e => {
+      const sysHas = sys.bars.some(b => e.t >= b.s - 1e-6 && e.t < b.s + b.l - 1e-6);
+      if (!sysHas) return;
+      const x = scX(sys, e.t);
+      let base2 = e.d, dots = 0; if ([.75, 1.5, 3].includes(e.d)) { base2 = e.d / 1.5; dots = 1; }
+      if (e.rest) {
+        const top = yb - 4 * g;
+        if (base2 >= 4) s += `<rect x="${x - 5}" y="${top + g}" width="10" height="${g * .5}" fill="currentColor"/>`;
+        else if (base2 >= 2) s += `<rect x="${x - 5}" y="${top + 2 * g - g * .5}" width="10" height="${g * .5}" fill="currentColor"/>`;
+        else if (base2 >= 1) s += `<path d="M${x} ${top + g} L${x + 4} ${top + 1.9 * g} L${x - 3} ${top + 2.7 * g} L${x + 3} ${top + 3.5 * g}" fill="none" stroke="currentColor" stroke-width="2"/>`;
+        else { const n = base2 <= .25 ? 2 : 1; for (let k = 0; k < n; k++) s += `<circle cx="${x - 2 - k * 1.5}" cy="${top + 1.7 * g + k * g * .9}" r="1.8" fill="currentColor"/>`; s += `<path d="M${x + 3} ${top + 1.5 * g} L${x - 2 - (n - 1) * 1.5} ${top + 3.4 * g}" stroke="currentColor" stroke-width="1.5"/>`; }
+        return;
+      }
+      const ds = e.p.map(p => p.d), poss = ds.map(d => d - base), avg = poss.reduce((a, b) => a + b, 0) / poss.length, up = avg < 4;
+      const rx = g * .66, ry = g * .5;
+      poss.forEach(pos => { if (pos <= -2) for (let l = -2; l >= pos; l -= 2) s += line(x - rx - 3, yb - l * g / 2, x + rx + 3, yb - l * g / 2, 1); if (pos >= 10) for (let l = 10; l <= pos; l += 2) s += line(x - rx - 3, yb - l * g / 2, x + rx + 3, yb - l * g / 2, 1); });
+      const hollow = base2 >= 2, tcls = e.t.toFixed(3);
+      e.p.forEach(p => {
+        const cy = y(p.d), col = colored ? scColor(p) : "currentColor";
+        const inKey = alt[p.L] || 0;
+        if (p.a !== inKey) s += `<text x="${x - rx - 9}" y="${cy + g * .6}" font-size="${g * 2}" fill="currentColor" ${fam}>${p.a === 1 ? "♯" : p.a === -1 ? "♭" : "♮"}</text>`;
+        s += `<g class="nh" data-t="${tcls}" data-e="${(e.t + e.d).toFixed(3)}" data-m="${p.m}" data-col="${scColor(p)}" data-c="${colored ? 1 : 0}" data-h="${hollow ? 1 : 0}" style="cursor:pointer">`;
+        if (hollow) s += `<ellipse class="hd" cx="${x}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(-20 ${x} ${cy})" fill="#fff" stroke="${col}" stroke-width="2.4"/><ellipse cx="${x}" cy="${cy}" rx="${rx + 1.2}" ry="${ry + 1.2}" transform="rotate(-20 ${x} ${cy})" fill="none" stroke="#222" stroke-width=".8"/>`;
+        else s += `<ellipse class="hd" cx="${x}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(-20 ${x} ${cy})" fill="${col}" stroke="#222" stroke-width="1"/>`;
+        s += `</g>`;
+        if (dots) s += `<circle cx="${x + rx + 4}" cy="${cy + ((p.d - base) % 2 === 0 ? -g * .28 : 0)}" r="1.7" fill="currentColor"/>`;
+      });
+      if (base2 < 4) {
+        const ysAll = ds.map(y), top = Math.min(...ysAll), bot = Math.max(...ysAll);
+        if (up) { const sx = x + rx - .6, tip = top - 3.5 * g; s += line(sx, bot, sx, tip, 1.3); const nf = base2 <= .25 ? 2 : base2 <= .5 ? 1 : 0; for (let k = 0; k < nf; k++) s += `<path d="M${sx} ${tip + k * 5} q9 4 5 ${g * 1.5}" fill="none" stroke="currentColor" stroke-width="1.6"/>`; }
+        else { const sx = x - rx + .6, tip = bot + 3.5 * g; s += line(sx, top, sx, tip, 1.3); const nf = base2 <= .25 ? 2 : base2 <= .5 ? 1 : 0; for (let k = 0; k < nf; k++) s += `<path d="M${sx} ${tip - k * 5} q9 -4 5 ${-g * 1.5}" fill="none" stroke="currentColor" stroke-width="1.6"/>`; }
+      }
+    });
+  };
+  drawStaff(P.rh, "t", TB); drawStaff(P.lh, "b", BB);
+  s += `<rect class="cur" x="0" y="${TT - 3 * g}" width="14" height="${BB - TT + 6 * g}" rx="4" fill="#5856d6" opacity="0" style="pointer-events:none"/>`;
+  return s + `</svg>`;
+}
+function scKeyboardSVG(lo, hi) {
+  const white = m => SC_PC.includes(m % 12), ws = []; for (let m = lo; m <= hi; m++) if (white(m)) ws.push(m);
+  const W = 1000, kw = W / ws.length, kh = 120; let s = `<svg class="sc-kb" viewBox="0 0 ${W} ${kh}" width="100%" style="display:block;touch-action:manipulation">`;
+  ws.forEach((m, i) => { s += `<rect class="kw" data-m="${m}" x="${i * kw}" y="0" width="${kw}" height="${kh}" fill="#fff" stroke="#333" stroke-width="1.2"/>`; if (m % 12 === 0) s += `<text x="${i * kw + kw / 2}" y="${kh - 6}" text-anchor="middle" font-size="${Math.min(15, kw * .5)}" fill="#555">C${Math.floor(m / 12) - 1}</text>`; });
+  ws.forEach((m, i) => { if (!white(m + 1) && m + 1 <= hi) s += `<rect class="kb" data-m="${m + 1}" x="${(i + 1) * kw - kw * .3}" y="0" width="${kw * .6}" height="${kh * .62}" rx="2" fill="#111" stroke="#000"/>`; });
+  return s + `</svg>`;
+}
+// ===== Importar MusicXML (.musicxml, .xml, .mxl) =====
+const SC_MINE_KEY = "pianocurso.mypieces";
+function scLoadMine() { try { return JSON.parse(localStorage.getItem(SC_MINE_KEY) || "[]"); } catch (e) { return []; } }
+function scSaveMine(list) { try { localStorage.setItem(SC_MINE_KEY, JSON.stringify(list)); } catch (e) {} }
+scLoadMine().forEach(p => PIECES.push(p));
+function scNum(x) { return String(+(+x).toFixed(4)); }
+function scCollapse(notes) {
+  const by = new Map(); notes.forEach(n => { const k = Math.round(n.t * 1000); if (!by.has(k)) by.set(k, []); by.get(k).push(n); });
+  const ts = [...by.keys()].sort((a, b) => a - b), out = []; let end = 0;
+  ts.forEach((k, i) => {
+    const g = by.get(k), t = k / 1000, pit = g.filter(n => !n.rest), src = pit.length ? pit : g;
+    let d = Math.min(...src.map(n => n.d)); if (i + 1 < ts.length) d = Math.min(d, ts[i + 1] / 1000 - t);
+    if (d <= 1e-3) return;
+    if (t > end + 1e-3) out.push("r:" + scNum(t - end));
+    const names = [...new Set(pit.flatMap(n => n.p))];
+    out.push((pit.length ? names.join("/") : "r") + ":" + scNum(d)); end = t + d;
+  });
+  return out.join(" ");
+}
+function scFromXML(xml) {
+  const doc = new DOMParser().parseFromString(xml, "application/xml");
+  if (doc.querySelector("parsererror") || !doc.querySelector("part")) throw new Error("El archivo no parece un MusicXML de partitura.");
+  const txt = sel => { const e = doc.querySelector(sel); return e ? e.textContent.trim() : ""; };
+  const title = txt("work-title") || txt("movement-title") || "Mi partitura", composer = txt('creator[type="composer"]') || "—";
+  let key = null, beats = null, bt = 4, tempo = 0, firstLen = null;
+  const raw = {};
+  [...doc.querySelectorAll("part")].forEach((part, pi) => {
+    let div = 1, mStart = 0;
+    [...part.children].filter(m => m.tagName === "measure").forEach((m, mi) => {
+      let cur = 0, maxc = 0, lastT = 0;
+      [...m.children].forEach(el => {
+        const tag = el.tagName, n = s => { const e = el.querySelector(s); return e ? e.textContent.trim() : ""; };
+        if (tag === "attributes") {
+          const dv = el.querySelector("divisions"); if (dv) div = +dv.textContent || 1;
+          const f = el.querySelector("key > fifths"); if (f && key === null) key = +f.textContent;
+          const b = el.querySelector("time > beats"), c = el.querySelector("time > beat-type"); if (b && beats === null) { beats = parseInt(b.textContent) || 4; bt = parseInt(c.textContent) || 4; }
+        } else if (tag === "direction") { const s = el.querySelector("sound[tempo]"); if (s && !tempo) tempo = +s.getAttribute("tempo"); }
+        else if (tag === "sound" && el.getAttribute("tempo") && !tempo) tempo = +el.getAttribute("tempo");
+        else if (tag === "backup") cur -= (+n("duration") || 0) / div;
+        else if (tag === "forward") cur += (+n("duration") || 0) / div;
+        else if (tag === "note") {
+          if (el.querySelector("grace")) return;
+          const d = (+n("duration") || 0) / div, chord = !!el.querySelector("chord"), t = chord ? lastT : cur;
+          if (!chord) { lastT = cur; cur += d; }
+          const rest = !!el.querySelector("rest"), st = +n("staff") || 1;
+          let name = "";
+          if (!rest) { const al = +n("pitch > alter") || 0; name = n("pitch > step") + (al > 0 ? "#" : al < 0 ? "b" : "") + n("pitch > octave"); }
+          const k = pi + ":" + st; (raw[k] = raw[k] || []).push({ t: mStart + t, d, rest, p: rest ? [] : [name] });
+        }
+        maxc = Math.max(maxc, cur);
+      });
+      if (pi === 0 && mi === 0) firstLen = maxc;
+      mStart += maxc;
+    });
+  });
+  const keys = Object.keys(raw).sort(); if (!keys.length) throw new Error("No he encontrado notas en el archivo.");
+  const rh = scCollapse(raw[keys[0]]), lh = keys[1] ? scCollapse(raw[keys[1]]) : "r:" + scNum(Math.max(1, ...raw[keys[0]].map(n => n.t + n.d)));
+  beats = beats || 4; const bpb = beats * 4 / bt;
+  return { id: "u" + Date.now().toString(36), title, composer, bpm: tempo || 100, bpb, pickup: firstLen !== null && firstLen < bpb - 1e-3 && firstLen > 0 ? +firstLen.toFixed(4) : 0, sig: beats + "/" + bt, key: key || 0, free: true, mine: true, rh, lh };
+}
+async function scUnzip(buf) {
+  const v = new DataView(buf), u8 = new Uint8Array(buf), dec = b => new TextDecoder().decode(b);
+  let e = u8.length - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error("El archivo .mxl no es válido.");
+  const n = v.getUint16(e + 10, true); let p = v.getUint32(e + 16, true); const files = {};
+  for (let i = 0; i < n; i++) {
+    const nl = v.getUint16(p + 28, true), el = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true);
+    files[dec(u8.slice(p + 46, p + 46 + nl))] = { m: v.getUint16(p + 10, true), c: v.getUint32(p + 20, true), o: v.getUint32(p + 42, true) };
+    p += 46 + nl + el + cl;
+  }
+  const read = async name => {
+    const f = files[name]; if (!f) throw new Error("Falta " + name);
+    const s = f.o + 30 + v.getUint16(f.o + 26, true) + v.getUint16(f.o + 28, true), data = u8.slice(s, s + f.c);
+    if (f.m === 0) return dec(data);
+    return await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+  };
+  const root = /full-path="([^"]+)"/.exec(await read("META-INF/container.xml"));
+  return read(root ? root[1] : Object.keys(files).find(k => /\.(xml|musicxml)$/i.test(k) && !k.startsWith("META-INF")));
+}
+async function scImportFile(file) {
+  const xml = /\.mxl$/i.test(file.name) ? await scUnzip(await file.arrayBuffer()) : await file.text();
+  const p = scFromXML(xml);
+  PIECES.push(p); scSaveMine(PIECES.filter(x => x.mine)); return p;
+}
+function scList(msg) {
+  const item = p => `<a href="#partitura-${p.id}"><span class="badge" style="--tint:#af52de">${icon("note", 17)}</span><span style="flex:1">${esc(p.title)}<span class="muted small" style="display:block">${esc(p.composer)}${p.mine ? " · mía" : ""}</span></span>${!p.free && !premium ? `<span title="Premium">🔒</span>` : ""}${icon("chev", 18, "var(--muted)")}</a>`;
+  const mine = PIECES.filter(p => p.mine);
+  app.innerHTML = topbar("Partituras", "solfeo") + `<div class="muted" style="margin:0 4px 10px">Lee la partitura, escúchala al piano y mira qué teclas suenan, cada una con su color.</div><div class="plain menu">${PIECES.filter(p => !p.mine).map(item).join("")}</div>
+  <div class="section-title">Mis partituras</div>
+  <div class="plain stack">${mine.length ? `<div class="menu">${mine.map(item).join("")}</div>` : `<div class="muted small">Abre un archivo MusicXML (.musicxml, .xml o .mxl) exportado desde MuseScore, Finale, Sibelius…</div>`}
+    <label class="btn big" style="--tint:#af52de;text-align:center;cursor:pointer">Abrir MusicXML<input type="file" id="sc-file" accept=".musicxml,.xml,.mxl" hidden></label>
+    ${mine.length ? `<button class="btn soft" id="sc-del" style="--tint:#ff3b30">Borrar mis partituras</button>` : ""}
+    <div class="small" id="sc-msg" style="color:#ff3b30">${msg ? esc(msg) : ""}</div></div>`;
+  document.getElementById("sc-file").onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { const p = await scImportFile(f); location.hash = "partitura-" + p.id; } catch (err) { scList(err.message || "No se ha podido abrir el archivo."); }
+  };
+  const d = document.getElementById("sc-del"); if (d) d.onclick = () => { if (confirm("¿Borrar todas tus partituras importadas?")) { for (let i = PIECES.length - 1; i >= 0; i--) if (PIECES[i].mine) PIECES.splice(i, 1); scSaveMine([]); scList(); } };
+}
+function scView(id) {
+  const raw = PIECES.find(p => p.id === id);
+  if (!raw) return scList();
+  if (!raw.free && !premium) { app.innerHTML = topbar(raw.title, "partituras") + premiumGate("Esta pieza"); return; }
+  const P = scPrepare(raw);
+  let speed = 1, hands = "both", colored = true, playing = false, timers = [], lastSys = null;
+  const allM = P.rh.concat(P.lh).flatMap(e => e.p.map(p => p.m)), lo = Math.floor(Math.min(...allM) / 12) * 12, hi = Math.min(108, Math.ceil((Math.max(...allM) + 1) / 12) * 12);
+  const draw = () => {
+    const W = Math.min(app.clientWidth || 380, 720) - 4, sy = scLayout(P, Math.max(300, W));
+    app.innerHTML = topbar(P.title, "partituras") + `
+    <div class="muted small" style="margin:0 4px 6px">${esc(P.composer)} · ${P.sig} · ♩ = ${P.bpm}</div>
+    <div class="plain" id="sc-score" style="padding:6px">${sy.map((s, i) => `<div class="sc-s" data-i="${i}" style="position:relative">${scSystemSVG(P, s, colored)}</div>`).join("")}</div>
+    <div class="plain stack" style="position:sticky;bottom:64px;z-index:5;gap:8px">
+      <div class="row" style="justify-content:center;flex-wrap:wrap;gap:8px">
+        <button class="btn big" id="sc-play" style="--tint:#34c759">${playing ? "■ Parar" : "▶ Escuchar"}</button>
+        <select id="sc-speed" aria-label="Velocidad">${[[.5, "50 %"], [.75, "75 %"], [1, "100 %"], [1.25, "125 %"]].map(([v, n]) => `<option value="${v}" ${v === speed ? "selected" : ""}>Velocidad ${n}</option>`).join("")}</select>
+        <select id="sc-hands" aria-label="Manos"><option value="both">Ambas manos</option><option value="rh" ${hands === "rh" ? "selected" : ""}>Solo derecha</option><option value="lh" ${hands === "lh" ? "selected" : ""}>Solo izquierda</option></select>
+        <label class="small"><input type="checkbox" id="sc-col" ${colored ? "checked" : ""}> Notas de color</label>
+      </div>
+      ${scKeyboardSVG(lo, hi)}
+    </div>
+    <div class="muted small" style="margin:8px 4px">Toca una nota de la partitura para empezar desde ahí. «Solo derecha» o «Solo izquierda» silencia la otra mano.</div>`;
+    window._scSys = sy;
+    document.getElementById("sc-play").onclick = () => playing ? stop() : start(0);
+    document.getElementById("sc-speed").onchange = e => { speed = +e.target.value; };
+    document.getElementById("sc-hands").onchange = e => { hands = e.target.value; };
+    document.getElementById("sc-col").onchange = e => { colored = e.target.checked; const was = playing; stop(); draw(); };
+    app.querySelectorAll(".nh").forEach(n => n.onclick = () => { stop(); start(parseFloat(n.dataset.t)); });
+  };
+  const paint = t => {
+    const act = new Set();
+    app.querySelectorAll(".nh").forEach(n => {
+      const on = t !== null && parseFloat(n.dataset.t) <= t + 1e-6 && t < parseFloat(n.dataset.e) - 1e-6;
+      const hd = n.querySelector(".hd");
+      if (on) { hd.setAttribute("stroke", "#000"); hd.setAttribute("stroke-width", "3"); hd.setAttribute("fill", n.dataset.col); act.add(+n.dataset.m); }
+      else { const hollow = n.dataset.h === "1", col = n.dataset.c === "1" ? n.dataset.col : "currentColor"; hd.setAttribute("stroke", hollow ? col : "#222"); hd.setAttribute("stroke-width", hollow ? "2.4" : "1"); hd.setAttribute("fill", hollow ? "#fff" : col); }
+    });
+    app.querySelectorAll(".kw,.kb").forEach(k => { const m = +k.dataset.m; k.setAttribute("fill", act.has(m) ? scMidiColor(m) : k.classList.contains("kw") ? "#fff" : "#111"); });
+    app.querySelectorAll(".cur").forEach(c => c.setAttribute("opacity", 0));
+    if (t === null) { lastSys = null; return; }
+    const sy = window._scSys, i = sy.findIndex(s => s.bars.some(b => t >= b.s - 1e-6 && t < b.s + b.l - 1e-6));
+    if (i >= 0) {
+      const box = app.querySelectorAll(".sc-s")[i], cur = box.querySelector(".cur"), x = scX(sy[i], t);
+      cur.setAttribute("x", x - 8); cur.setAttribute("opacity", .16);
+      if (lastSys !== i) { lastSys = i; box.scrollIntoView({ block: "center", behavior: "smooth" }); }
+    }
+  };
+  const stop = () => { timers.forEach(clearTimeout); timers = []; playing = false; paint(null); const b = document.getElementById("sc-play"); if (b) b.textContent = "▶ Escuchar"; };
+  const start = t0 => {
+    stop(); playing = true; document.getElementById("sc-play").textContent = "■ Parar";
+    const spb = 60 / P.bpm / speed, times = new Set(), onsets = [];
+    const add = (evs, h) => evs.forEach(e => { if (e.t + e.d <= t0 + 1e-6) return; times.add(e.t); times.add(e.t + e.d); if (!e.rest && (hands === "both" || hands === h)) onsets.push(e); });
+    add(P.rh, "rh"); add(P.lh, "lh");
+    const ts = [...times].filter(t => t >= t0 - 1e-6).sort((a, b) => a - b), end = P.total;
+    ts.forEach(t => {
+      timers.push(setTimeout(() => {
+        if (t >= end - 1e-6) { stop(); return; }
+        onsets.filter(e => Math.abs(e.t - t) < 1e-6).forEach(e => playMidi(e.p.map(p => p.m), Math.max(.25, e.d * spb * 1.05), .8));
+        paint(t);
+      }, Math.max(0, (t - t0) * spb * 1000)));
+    });
+    onLeave(stop);
+  };
+  onLeave(() => { timers.forEach(clearTimeout); });
+  draw();
+}
+
 function renderTabs(on) {
   const t = [["hoy", "Hoy", "sun"], ["curso", "Curso", "keys"], ["solfeo", "Solfeo", "note"], ["progreso", "Progreso", "chart"]];
   document.getElementById("tabs").innerHTML = t.map(([id, n, i]) => `<a href="#${id}" class="${on === id ? "on" : ""}" ${on === id ? 'aria-current="page"' : ""}>${icon(i, 24)}${n}</a>`).join("");
@@ -908,6 +1203,7 @@ function viewSolfeo() {
   ${gamesBlock()}
   <div class="section-title">Armonía</div>${circleBanner()}
   <div class="section-title">Lectura</div><div class="plain menu">${item("#lectura-sol", "Lectura en clave de Sol", "note", "#af52de")}${item("#lectura-fa", "Lectura en clave de Fa", "note", "#5856d6")}</div>
+  <div class="section-title">Partituras</div><div class="plain menu">${item("#partituras", "Partituras con piano y teclado", "note", "#ff2d55")}</div>
   <div class="section-title">Oído</div><div class="plain menu">${item("#intervalos", premium ? "Oído: intervalos" : "Oído: intervalos 🔒", "ear", "#ff9500")}</div>
   <div class="section-title">Metrónomo</div><div class="plain menu"><a href="#" id="metro-open"><span class="badge" style="--tint:#007aff">${icon("timer", 17)}</span><span style="flex:1">Cronómetro y metrónomo</span>${icon("chev", 18, "var(--muted)")}</a></div>
   <div class="section-title">Recursos gratuitos</div>
@@ -1663,12 +1959,14 @@ function viewPremium() {
     <div class="small row">${icon("keys", 16)} <span>Todos los tipos de acorde</span></div>
     <div class="small row">${icon("spark", 16)} <span>Todos los juegos de notas y sus niveles, la lectura avanzada y el oído</span></div>
     <div class="small row">${icon("notes", 16)} <span>El círculo de quintas completo: escalas, progresiones, emociones y preguntas</span></div>
+    <div class="small row">${icon("notes", 16)} <span>Todas las partituras con piano y teclado</span></div>
     <div class="small row">${icon("print", 16)} <span>Láminas en PDF para imprimir: tabla de acordes y póster de referencia</span></div>
     <a class="small" href="#laminas">Ver las láminas</a></section>
   <section class="plain stack"><b>Siempre gratis</b>
     <div class="small row">${icon("check", 16)} <span>La Fase 0 completa y los acordes mayores</span></div>
     <div class="small row">${icon("check", 16)} <span>Los juegos «Nombra la nota» y «Al teclado», en básico</span></div>
     <div class="small row">${icon("check", 16)} <span>Círculo de quintas: explorar y escala mayor</span></div>
+    <div class="small row">${icon("check", 16)} <span>Dos partituras para leer y escuchar</span></div>
     <div class="small row">${icon("check", 16)} <span>Plan diario, cronómetro, metrónomo, progreso, símbolos y manual</span></div>
   </section>
   ${premium ? `<div class="plain row" style="color:var(--ok);font-weight:700">${icon("check", 18)} Ya tienes Premium. ¡Gracias!</div>`
