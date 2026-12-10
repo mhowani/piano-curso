@@ -2245,7 +2245,9 @@ function viewProgress() {
   ${contactCard()}
   <div class="section-title">Copia de seguridad</div>
   <section class="plain stack">
-    <div class="small muted">Tu progreso se guarda solo en este navegador. Copia el texto para guardarlo o pásalo a otro dispositivo, y pégalo allí con «Restaurar».</div>
+    <div class="small muted">Tu progreso, ajustes y partituras se guardan solo en este navegador. Guarda una copia en un archivo (sirve también para la app) o impórtala aquí. Al importar se añade a lo que ya tienes, sin borrar nada.</div>
+    <div class="row wrap"><button class="btn" id="bk-file">Guardar copia en archivo</button><button class="btn soft" id="bk-import">Importar copia…</button><input type="file" id="bk-input" accept=".json,application/json" hidden></div>
+    <div class="small muted">O, si prefieres texto:</div>
     <div class="row wrap"><button class="btn soft" id="bk-copy">${icon("copy", 18)} Copiar mi progreso</button><button class="btn soft" id="bk-restore">Restaurar…</button></div>
     <div id="bk-area" hidden class="stack"><textarea class="xml" id="bk-text" aria-label="Datos de progreso"></textarea><div class="row"><button class="btn" id="bk-apply">Restaurar este progreso</button><span class="tiny muted" id="bk-msg"></span></div></div>
   </section>`;
@@ -2254,6 +2256,20 @@ function viewProgress() {
     else { b.dataset.armed = 1; b.textContent = "Borrar"; b.style.color = "#ff3b30"; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "×"; b.style.color = ""; } }, 3000); }
   });
   const area = document.getElementById("bk-area"), ta = document.getElementById("bk-text");
+  document.getElementById("bk-file").onclick = () => {
+    const blob = new Blob([JSON.stringify(bkBuild(), null, 2)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = "TeclaDo-copia-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast("Copia guardada en tus descargas");
+  };
+  const bkIn = document.getElementById("bk-input");
+  document.getElementById("bk-import").onclick = () => bkIn.click();
+  bkIn.onchange = async () => {
+    const f = bkIn.files[0]; if (!f) return;
+    try { const msg = bkRestore(JSON.parse(await f.text())); toast(msg); viewProgress(); }
+    catch (e) { area.hidden = false; document.getElementById("bk-msg").textContent = "Ese archivo no es una copia de seguridad de TeclaDo."; }
+  };
   document.getElementById("bk-copy").onclick = async () => {
     const t = JSON.stringify(S); area.hidden = false; ta.value = t;
     try { await navigator.clipboard.writeText(t); toast("Progreso copiado"); } catch (e) { ta.focus(); ta.select(); toast("Selecciona el texto y cópialo"); }
@@ -2263,6 +2279,44 @@ function viewProgress() {
     try { const d = JSON.parse(ta.value); if (!Array.isArray(d.sessions) || typeof d.completed !== "object") throw 0; S = Object.assign({}, DEFAULT_STATE, d); save(); toast("Progreso restaurado"); viewProgress(); }
     catch (e) { document.getElementById("bk-msg").textContent = "Ese texto no es una copia de TeclaDo. Pega el texto completo que copiaste."; }
   };
+}
+
+// ===== Copia de seguridad en archivo (mismo formato que la app) =====
+function bkBuild() {
+  const scores = PIECES.filter(x => x.mine).map(p => ({ id: p.id, title: p.title, composer: p.composer || "", bpm: p.bpm, beatsPerBar: p.bpb, pickup: p.pickup || 0, timeSig: p.sig, key: p.key || 0, right: p.rh, left: p.lh }));
+  let circ = {}; try { circ = JSON.parse(localStorage.getItem("pianocurso.circulo") || "{}"); } catch (e) {}
+  return {
+    app: "TeclaDo", version: 1, exported: new Date().toISOString(),
+    completed: S.completed,
+    sessions: S.sessions.map(s => { const o = { date: s.date, minutes: s.minutes, note: s.note || "" }; if (s.lessonID) o.lessonID = s.lessonID; return o; }),
+    settings: { minutes: S.minutes, level: S.level, favorite: S.favorite, levelStartMinutes: S.levelStartMinutes, bestReadStreak: S.bestReadStreak || 0, instrument: INSTR },
+    scores, extras: { web: { steps: S.steps || {}, circulo: circ } }
+  };
+}
+function bkRestore(d) {
+  if (!d || d.app !== "TeclaDo" || (typeof d.completed !== "object" && !Array.isArray(d.sessions))) throw new Error("no");
+  let nl = 0, ns = 0, np = 0;
+  Object.entries(d.completed || {}).forEach(([id, v]) => { if (!S.completed[id]) { S.completed[id] = v; nl++; } });
+  const key = s => Math.round(new Date(s.date).getTime() / 1000) + "|" + s.minutes + "|" + (s.note || "");
+  const seen = new Set(S.sessions.map(key));
+  (d.sessions || []).forEach(s => { if (s && s.date && Number.isFinite(+s.minutes) && !seen.has(key(s))) { seen.add(key(s)); S.sessions.push({ date: s.date, minutes: +s.minutes, lessonID: s.lessonID || null, note: s.note || "" }); ns++; } });
+  const st = d.settings || {};
+  if (Number.isFinite(+st.minutes)) S.minutes = +st.minutes;
+  if (LEVELS[st.level]) S.level = +st.level;
+  if (STYLES[st.favorite]) S.favorite = st.favorite;
+  if (Number.isFinite(+st.levelStartMinutes)) S.levelStartMinutes = +st.levelStartMinutes;
+  if (Number.isFinite(+st.bestReadStreak)) S.bestReadStreak = Math.max(S.bestReadStreak || 0, +st.bestReadStreak);
+  if (st.instrument && INSTRUMENTS[st.instrument]) setInstrument(st.instrument);
+  const web = (d.extras && d.extras.web) || {};
+  if (web.steps && typeof web.steps === "object") S.steps = Object.assign({}, web.steps, S.steps || {});
+  if (web.circulo && typeof web.circulo === "object") { try { localStorage.setItem("pianocurso.circulo", JSON.stringify(web.circulo)); Object.assign(cfS, web.circulo); } catch (e) {} }
+  const ids = new Set(PIECES.map(p => p.id));
+  (d.scores || []).forEach(x => {
+    if (!x || !x.id || ids.has(x.id) || typeof x.right !== "string" || typeof x.left !== "string") return;
+    PIECES.push({ id: x.id, title: x.title || "Sin título", composer: x.composer || "", bpm: +x.bpm || 100, bpb: +x.beatsPerBar || 4, pickup: +x.pickup || 0, sig: x.timeSig || "4/4", key: +x.key || 0, free: true, mine: true, rh: x.right, lh: x.left }); np++;
+  });
+  scSaveMine(PIECES.filter(x => x.mine)); save();
+  return `Copia importada. Nuevo en este dispositivo: ${nl} lecciones, ${ns} sesiones, ${np} partituras.`;
 }
 
 // ───────────────────────────── Cronómetro + metrónomo ─────────────────────────────

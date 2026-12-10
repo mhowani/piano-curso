@@ -136,7 +136,9 @@ MANUAL = {
         ]),
         ("progreso", "Progreso y copia de seguridad", [
             ("p", "En **Progreso** ves tu racha de días seguidos, las horas totales, las horas del nivel actual, el avance por ruta y tus últimas sesiones. Para borrar una sesión, pulsa × y después **Borrar**."),
-            ("p", "El progreso se guarda solo en tu dispositivo. En la web puedes pasarlo a otro dispositivo con **Copia de seguridad**: pulsa **Copiar mi progreso**, pega el texto en el otro dispositivo con **Restaurar…** y pulsa **Restaurar este progreso**."),
+            ("p", "El progreso, tus ajustes y tus partituras se guardan solo en tu dispositivo, así que conviene hacer copias de vez en cuando. Al final de **Progreso** está **Copia de seguridad**."),
+            ("ul", ["**Guardar copia de seguridad** crea un archivo (.json) con tus lecciones, sesiones, ajustes, récords y partituras propias. En el iPhone o el iPad elige dónde guardarlo (por ejemplo iCloud Drive o Archivos); en el Mac, una carpeta; en la web se descarga.", "**Importar copia de seguridad** lee ese archivo y lo añade a lo que ya tienes, sin borrar nada. Úsalo al cambiar de móvil, tras reinstalar la app o para pasar tu progreso entre la app y la web.", "Premium no va en la copia: se recupera con **Restaurar compra**."]),
+            ("p", "En la web también puedes copiar el progreso como texto y pegarlo en otro dispositivo con **Restaurar…**."),
         ]),
         ("instalar", "Tenerla como una app en el móvil", [
             ("ul", [
