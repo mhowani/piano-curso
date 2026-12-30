@@ -28,8 +28,14 @@
 <meta name="twitter:description" content="Aprende piano desde cero y gratis: un plan diario de 15 a 60 minutos con solfeo, técnica y repertorio de clásica, blues, jazz, pop y rock. Tabla de acordes, ejercicios para MuseScore, metrónomo y partituras de dominio público.">
 <meta name="twitter:image" content="https://mhowani.github.io/piano-curso/og-image.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "@id": "https://mhowani.github.io/piano-curso/#app", "name": "TeclaDo", "url": "https://mhowani.github.io/piano-curso/", "description": "Aprende piano desde cero y gratis: un plan diario de 15 a 60 minutos con solfeo, técnica y repertorio de clásica, blues, jazz, pop y rock. Tabla de acordes, ejercicios para MuseScore, metrónomo y partituras de dominio público.", "inLanguage": "es", "applicationCategory": "EducationalApplication", "operatingSystem": "Cualquiera (navegador web)", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "image": "https://mhowani.github.io/piano-curso/og-image.png", "author": {"@type": "Person", "name": "Rubén"}}, {"@type": "Course", "name": "Curso de piano por estilos: de cero a nivel 3", "description": "Fase 0 desde cero y tres niveles de clásica, blues, jazz, pop y rock, con solfeo, técnica y repertorio de dominio público.", "inLanguage": "es", "isAccessibleForFree": true, "educationalLevel": "Principiante", "teaches": ["Solfeo", "Lectura en clave de Sol y de Fa", "Técnica de piano", "Acordes", "Improvisación de blues"], "provider": {"@type": "Person", "name": "Rubén"}, "url": "https://mhowani.github.io/piano-curso/", "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online", "courseWorkload": "PT40M"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR", "category": "Free"}}]}</script>
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>TeclaDo · Aprende piano desde cero, gratis</title>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}.td-intro{padding:clamp(18px,4vw,36px);background:linear-gradient(125deg,#151b40,#48379e);color:white;border-radius:24px;display:grid;gap:14px;line-height:1.45}
+.td-intro h1{font-size:clamp(1.7rem,5vw,2.65rem);line-height:1.1;max-width:23ch;margin:0;text-wrap:balance}
+.td-intro p{margin:0;max-width:60ch}
+.td-intro a{display:inline-block;padding:12px 16px;border:1px solid #ffffff99;border-radius:14px;color:#fff;text-decoration:none;font-weight:700}
+.td-intro a:first-child{background:white;color:#282262}
+.td-intro nav{display:flex;flex-wrap:wrap;gap:10px;position:static;background:none;padding:0}
+</style>
+<title>TeclaDo · Aprende piano desde cero a tu ritmo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Inter:wght@400;500;600;700&family=Noto+Music&display=swap">
@@ -1137,6 +1143,14 @@ function toast(t) {
 function viewToday() {
   const p = plan(), st = STYLES[p.style], lvl = LEVELS[S.level];
   app.innerHTML = `
+  ${!premium && S.level === 0 && !totalMinutes() ? `<section class="td-intro">
+    <strong>TeclaDo · De tu primera nota a tu propia música.</strong>
+    <h1>Aprende piano desde cero. A tu ritmo.</h1>
+    <p>Disfruta de <strong>unas 13 horas de aprendizaje gratuito</strong> y descubre todo lo que eres capaz de tocar.</p>
+    <p>Aprende a leer partituras, entrena tu oído y toca tus primeras piezas con 11 lecciones de Fundamentos.</p>
+    <nav aria-label="Primeros pasos"><a href="#leccion-f0-teclado">Empezar gratis</a><a href="#premium">Descubrir Premium</a></nav>
+    <small>58 lecciones en total · Precio previsto en España para iPhone, iPad y Mac: 9,99 € en un único pago, sin suscripción.</small>
+  </section>` : ""}
   <section class="grad hero" style="--c1:${st.c1};--c2:${st.c2}">
     <div class="row"><div class="stack" style="gap:4px;flex:1;min-width:0"><h1>¡A tocar!</h1><div style="font-weight:600;opacity:.92">Estilo del día: ${st.name}</div></div>
       ${LOGO ? `<img class="logo" src="${LOGO}" alt="Logo de TeclaDo">` : ""}</div>
@@ -2064,7 +2078,7 @@ function circleBanner() {
   return `<a class="cfbanner" href="#circulo"><span class="cf-mini" aria-hidden="true"></span><span style="flex:1;min-width:0"><h2>Círculo de quintas</h2><span class="small">Gira el agrupador, oye los acordes de cada tonalidad y practica progresiones.</span></span>${icon("chev", 20)}</a>`;
 }
 
-// ───────────────────────────── Premium (pago único de 4,99 €) ─────────────────────────────
+// ───────────────────────────── Premium (pago único de 9,99 €) ─────────────────────────────
 // Gratis: Fase 0, acordes mayores, dos juegos y la escala mayor. Premium: todo lo demás.
 // Android (Google Play) y Windows (Microsoft Store) cobran con la Digital Goods API de cada tienda.
 // En la web normal no hay tienda: funciona como demo gratuita y enseña dónde comprar la app.
@@ -2074,7 +2088,7 @@ const PREMIUM = {
   microsoft: { method: "https://store.microsoft.com/billing", sku: "" },
   // Servidor pequeño (Cloudflare Worker) que confirma las compras de Google Play. Ver fuente/premium-worker.js.
   ackURL: "",
-  price: "4,99 €",
+  price: "9,99 €",
   links: {
     play: "",
     microsoft: "",
@@ -2154,7 +2168,9 @@ function viewPremium() {
   app.innerHTML = topbar("Premium", "curso") + `
   <section class="grad stack" style="--c1:#5856d6;--c2:#ff2d55">
     ${icon("crown", 40)}<h1>TeclaDo Premium</h1>
-    <div class="small">Un solo pago y es tuyo para siempre. Sin suscripción.</div>
+    <strong>De tu primera nota a tu propia música.</strong>
+    <div>Empieza con unas 13 horas de aprendizaje gratuito en Fundamentos. Cuando quieras avanzar, desbloquea las 58 lecciones del curso completo.</div>
+    <div>${premium ? "Acceso completo" : where === "web" ? "Precio previsto en España para iPhone, iPad y Mac: 9,99 €" : PREMIUM.price} · Un único pago. Sin suscripciones.</div>
   </section>
   <section class="plain stack"><b>Qué desbloqueas</b>
     <div class="small row">${icon("lock", 16)} <span>Niveles 1, 2 y 3 de clásica, blues, jazz, pop, rock y Fundamentos</span></div>
