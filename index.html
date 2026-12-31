@@ -581,10 +581,11 @@ function tone(m, when, dur, vel = .8) {
   lp.connect(g).connect(master);
 }
 function playMidi(notes, seconds = .9, vel) { const c = ac(); notes.forEach(n => tone(n, c.currentTime + .01, seconds, vel)); }
-function click(accent, when) {
+function click(accent, when, tone = "classic", volume = 1) {
   const c = ac(), o = c.createOscillator(), g = c.createGain();
-  o.type = "square"; o.frequency.value = accent ? 1760 : 1175;
-  g.gain.setValueAtTime(accent ? .35 : .2, when); g.gain.exponentialRampToValueAtTime(.0001, when + .05);
+  o.type = tone === "soft" ? "sine" : tone === "wood" ? "triangle" : "square";
+  o.frequency.value = (accent ? 1040 : 710) * (tone === "classic" ? 1.68 : 1);
+  g.gain.setValueAtTime(Math.max(.0001,(accent ? .35 : .2)*volume), when); g.gain.exponentialRampToValueAtTime(.0001, when + .05);
   o.connect(g).connect(master); o.start(when); o.stop(when + .06);
 }
 let exTimer = null, exStopHandler = null;
@@ -1151,6 +1152,10 @@ function viewToday() {
     <nav aria-label="Primeros pasos"><a href="#leccion-f0-teclado">Empezar gratis</a><a href="#premium">Descubrir Premium</a></nav>
     <small>58 lecciones en total · Precio previsto en España para iPhone, iPad y Mac: 9,99 € en un único pago, sin suscripción.</small>
   </section>` : ""}
+  <details class="plain stack" style="padding:16px"><summary style="cursor:pointer;font-weight:650">Practica con Tecla · Novedades de la 4.6</summary>
+  <p>En la web, abre el metrónomo desde Solfeo. Elige el compás y marca el tempo con dos pulsaciones. Prueba cuatro compases a 60 y deja que suba la velocidad poco a poco.</p>
+  <p>En la versión de prueba para iPhone, iPad y Mac, Tecla te acompaña desde la primera escucha hasta tocar de memoria. Practica por compases en los ejercicios compatibles. Con Premium puedes comparar tu ritmo y precisión y recibir consejos de repaso.</p>
+  <a href="manual.html#practica46">Ver los cinco modos de práctica</a></details>
   <section class="grad hero" style="--c1:${st.c1};--c2:${st.c2}">
     <div class="row"><div class="stack" style="gap:4px;flex:1;min-width:0"><h1>¡A tocar!</h1><div style="font-weight:600;opacity:.92">Estilo del día: ${st.name}</div></div>
       ${LOGO ? `<img class="logo" src="${LOGO}" alt="Logo de TeclaDo">` : ""}</div>
@@ -2391,6 +2396,13 @@ function openPractice(lesson, target, title) {
     <section class="plain stack"><b>Metrónomo</b>
       <label class="toggle" for="pr-metro">Activado <input id="pr-metro" type="checkbox"></label>
       <div class="row"><span class="num" style="width:80px;font-weight:600" id="pr-bpm">60 bpm</span><input id="pr-bpm-r" type="range" min="40" max="200" step="1" value="60" style="accent-color:var(--accent)" aria-label="Pulsaciones por minuto"></div>
+      <label>Compás <select id="sig46"><option value="2">2/4</option><option value="3">3/4</option><option value="4" selected>4/4</option><option value="6">6/8 · clic por corchea</option></select></label>
+      <label>Sonido <select id="tone46"><option value="wood">Madera</option><option value="classic">Claqueta</option><option value="soft">Clic suave</option></select></label>
+      <label>Volumen <input id="vol46" type="range" min="0" max="100" value="75"></label>
+      <button class="btn" id="tap46">Marcar tempo · dos pulsaciones</button>
+      <label><input id="accent46" type="checkbox" checked> Acentuar el primer tiempo</label>
+      <label><input id="intro46" type="checkbox"> Un compás de entrada</label>
+      <label><input id="ramp46" type="checkbox"> Subir 2 ppm cada 4 compases</label>
       <div class="beats" id="pr-beats"><i></i><i></i><i></i><i></i></div>
     </section></div></div>`;
   const $ = id => document.getElementById(id);
@@ -2401,13 +2413,18 @@ function openPractice(lesson, target, title) {
   };
   const beats = () => $("pr-beats").querySelectorAll("i").forEach((b, i) => b.classList.toggle("on", metroOn && i === beat));
   const startMetro = () => {
-    clearInterval(sched); if (!metroOn) { beats(); return; }
+    clearInterval(sched); if (!metroOn) { sync46(); beats(); return; }
     const c = ac(); nextT = c.currentTime + .05; let n = 0;
     sched = setInterval(() => {
+      if (nextT < c.currentTime) nextT = c.currentTime + .02;
       while (nextT < c.currentTime + .12) {
-        const b = n % 4, when = nextT; click(b === 0, when);
-        setTimeout(() => { beat = b; beats(); }, Math.max(0, (when - c.currentTime) * 1000));
-        n++; nextT += 60 / bpm;
+        const size = +$("sig46").value, b = n % size, when = nextT;
+        const bars = Math.floor(n/size) - Number($("intro46").checked);
+        const speed = Math.min(200,bpm+($("ramp46").checked ? 2*Math.floor(Math.max(0,bars)/4) : 0));
+        $("pr-bpm").textContent = bars < 0 ? "Entra en "+(size-b) : speed+" ppm";
+        if (+$("vol46").value) click(b === 0 && $("accent46").checked, when, $("tone46").value, +$("vol46").value/100);
+        setTimeout(() => { if (!root.contains(panel46)) return; beat = b; beats(); }, Math.max(0, (when - c.currentTime) * 1000));
+        n++; nextT += 60 / speed;
       }
     }, 25);
   };
@@ -2419,6 +2436,37 @@ function openPractice(lesson, target, title) {
   };
   $("pr-metro").onchange = e => { metroOn = e.target.checked; startMetro(); };
   $("pr-bpm-r").oninput = e => { bpm = +e.target.value; $("pr-bpm").textContent = `${bpm} bpm`; };
+  const panel46 = $("pr-beats");
+  let previous46 = null;
+  const sync46 = () => {
+    bpm = +$("pr-bpm-r").value;
+    $("pr-bpm").textContent = bpm+" ppm";
+    panel46.innerHTML = "<i></i>".repeat(+$("sig46").value);
+  };
+  for (const id of ["sig46","tone46","vol46","accent46","intro46","ramp46","pr-bpm-r"]) {
+    const field = $(id), key = "teclado46."+id;
+    try {
+      const value = localStorage.getItem(key);
+      if (value !== null) {
+        if(field.type === "checkbox") field.checked = value === "true";
+        else if(field.tagName !== "SELECT" || [...field.options].some(o=>o.value===value)) field.value = value;
+      }
+    } catch {}
+    field.addEventListener("change",()=>{
+      try { localStorage.setItem(key,field.type === "checkbox" ? field.checked : field.value); } catch {}
+      if (id === "sig46" || id === "intro46") { sync46(); startMetro(); }
+    });
+  }
+  sync46();
+  $("tap46").onclick = () => {
+    const now = performance.now(), dt = now-previous46;
+    if(previous46 !== null && dt>=250 && dt<=1800) {
+      $("pr-bpm-r").value = Math.round(60000/dt);
+      $("pr-bpm-r").dispatchEvent(new Event("change"));
+      sync46();
+    }
+    previous46=now;
+  };
   const close = () => { clearInterval(tick); clearInterval(sched); try { wake && wake.release(); } catch (e) {} root.innerHTML = ""; document.removeEventListener("keydown", onKey); };
   const onKey = e => { if (e.key === "Escape") close(); };
   document.addEventListener("keydown", onKey);
